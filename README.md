@@ -1,6 +1,6 @@
 # GKV Inventory IMS 📦
 
-**CoreInventory** is a modular, real-time Inventory Management System (IMS) designed to digitize and streamline stock-related operations. Developed for the Odoo-inspired hackathon challenge, this application replaces manual registers and scattered spreadsheets with a centralized, easy-to-use digital platform.
+**GKV Inventory** is a modular, real-time Inventory Management System (IMS) designed to digitize and streamline stock-related operations. Developed for the Odoo-inspired hackathon challenge, this application replaces manual registers and scattered spreadsheets with a centralized, easy-to-use digital platform.
 
 ## 🚀 Key Features
 
@@ -60,7 +60,7 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) to see the result.
 
 ### 4. Demo Credentials
-- **Email:** `admin@coreinventory.com`
+- **Email:** `admin@gkvinventory.com`
 - **Password:** `admin123`
 
 For fresh installs, admin access is bootstrapped through the protected `POST /api/auth/bootstrap-admin` endpoint using `ADMIN_BOOTSTRAP_TOKEN`; public signup always creates standard users.

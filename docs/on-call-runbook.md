@@ -1,6 +1,6 @@
-# CoreInventory On-Call Runbook
+# GKV Inventory On-Call Runbook
 
-This runbook is for the first responder handling production or staging incidents in CoreInventory IMS.
+This runbook is for the first responder handling production or staging incidents in GKV Inventory IMS.
 
 ## Fast Triage
 

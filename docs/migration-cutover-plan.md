@@ -1,6 +1,6 @@
-# CoreInventory Migration Cutover and Rollback Plan
+# GKV Inventory Migration Cutover and Rollback Plan
 
-This document defines the operational path for moving data into CoreInventory, validating the load, and rolling back safely if a cutover fails.
+This document defines the operational path for moving data into GKV Inventory, validating the load, and rolling back safely if a cutover fails.
 
 ## Goal
 
