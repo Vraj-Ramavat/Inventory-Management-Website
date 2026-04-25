@@ -60,10 +60,12 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) to see the result.
 
 ### 4. Demo Credentials
-- **Email:** `admin@gkvinventory.com`
-- **Password:** `admin123`
+- **Admin:** `test@admin.com` / `12345678`
+- **Supplier:** `test@supplier.com` / `12345678`
+- **Finance:** `test@finance.com` / `12345678`
+- **Client:** `test@client.com` / `12345678`
 
-For fresh installs, admin access is bootstrapped through the protected `POST /api/auth/bootstrap-admin` endpoint using `ADMIN_BOOTSTRAP_TOKEN`; public signup always creates standard users.
+You can also use the login dropdown in the UI to quickly switch between these roles.
 
 ## 📂 Project Structure
 - `app/admin/operations`: Contains the custom logic for Receipts, Deliveries, and Transfers.
