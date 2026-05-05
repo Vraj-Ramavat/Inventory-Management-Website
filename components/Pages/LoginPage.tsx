@@ -19,19 +19,20 @@ import { Shield, Loader2, Store, ShoppingBag } from "lucide-react";
 
 /**
  * Test account credentials for quick login
+ * Each account has its own password that can be changed independently
  */
 const testAccounts = {
   "guest-user": {
-    email: "test@admin.com",
-    password: "12345678",
+    email: "gkv.admin@admin.com",
+    password: "gkvadmin12345678",
   },
   "guest-supplier": {
-    email: "test@supplier.com",
-    password: "12345678",
+    email: "gkc.site@site.com",
+    password: "gkvsite@12345678",
   },
   "guest-finance": {
     email: "test@finance.com",
-    password: "12345678",
+    password: "finance12345678",
   },
 };
 

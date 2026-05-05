@@ -13,5 +13,5 @@ export default async function FinancePortalRoute() {
   }
 
   const initialData = await getFinancePortalData();
-  return <FinancePortalPage initialData={initialData} />;
+  return <FinancePortalPage initialData={initialData} minifiedView />;
 }

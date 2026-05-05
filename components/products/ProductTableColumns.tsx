@@ -17,6 +17,7 @@ import {
 import { QRCodeHover } from "@/components/ui/qr-code-hover";
 import { AlertTriangle, ArrowUpDown } from "lucide-react";
 import { IoMdArrowDown, IoMdArrowUp } from "react-icons/io";
+import { formatCurrency } from "lib/currency";
 
 /** Base path for detail links (e.g. "" or "/admin") so product/category/site links stay in admin when on admin page. */
 function detailHref(base: string, segment: string, id: string): string {
@@ -153,7 +154,7 @@ export function createProductColumns(
   {
     accessorKey: "price",
     header: ({ column }) => <SortableHeader column={column} label="Price" />,
-    cell: ({ getValue }) => `$${getValue<number>().toFixed(2)}`,
+    cell: ({ getValue }) => formatCurrency(getValue<number>()),
   },
   {
     accessorKey: "createdAt",
@@ -238,6 +239,8 @@ export function createProductColumns(
               typeof product.supplier === "object" && product.supplier
                 ? product.supplier.name
                 : (product.supplier as string | undefined) || "Unknown";
+
+            // If supplierId is present (site-based product) link to supplier
             if (product.supplierId) {
               return (
                 <Link
@@ -248,6 +251,16 @@ export function createProductColumns(
                 </Link>
               );
             }
+
+            // If this product has warehouse allocations, show warehouse names instead
+            if (product.warehouseSummary && product.warehouseSummary.length > 0) {
+              return (
+                <span className="font-semibold text-gray-700 dark:text-white">
+                  {product.warehouseSummary.join(", ")}
+                </span>
+              );
+            }
+
             return <span>{supplierName}</span>;
           },
         } as ColumnDef<Product>,

@@ -37,6 +37,7 @@ import { FileText, Calendar as CalendarIcon } from "lucide-react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormField, FormNumberField } from "@/components/forms";
+import { formatCurrency } from "lib/currency";
 
 interface InvoiceDialogProps {
   children?: React.ReactNode;
@@ -46,8 +47,7 @@ interface InvoiceDialogProps {
   onEditInvoice?: (invoice: Invoice | null) => void;
 }
 
-const fmt = (v: number) =>
-  `$${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmt = (v: number) => formatCurrency(v);
 
 /**
  * Invoice Dialog Component
@@ -615,7 +615,7 @@ export default function InvoiceDialog({
               </Select>
               {selectedOrder && (
                 <p className="text-xs text-white/60">
-                  Order Total: ${selectedOrder.total.toFixed(2)} | Items: {selectedOrder.items?.length || 0}
+                  Order Total: {formatCurrency(selectedOrder.total)} | Items: {selectedOrder.items?.length || 0}
                 </p>
               )}
             </div>

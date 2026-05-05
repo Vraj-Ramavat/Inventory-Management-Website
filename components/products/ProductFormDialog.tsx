@@ -26,6 +26,7 @@ import {
   useCreateProduct,
   useUpdateProduct,
   useSuppliers,
+  useWarehouses,
 } from "@/hooks/queries";
 import { logger } from "@/lib/logger";
 import ProductName from "./form-fields/NameField";
@@ -75,6 +76,7 @@ export default function AddProductDialog({
   const productName = watch("productName");
 
   const [selectedSupplier, setSelectedSupplier] = useState<string>("");
+  const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
   const [availableUnits, setAvailableUnits] = useState<string[]>([]);
   const dialogCloseRef = useRef<HTMLButtonElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -87,6 +89,7 @@ export default function AddProductDialog({
 
   // Use TanStack Query for data fetching
   const { data: suppliers = [] } = useSuppliers();
+  const { data: warehouses = [] } = useWarehouses();
 
   const activeSuppliers = suppliers.filter(
     (supplier) => supplier.status !== false || supplier.id === selectedSupplier
@@ -129,7 +132,17 @@ export default function AddProductDialog({
         imageFileId: selectedProduct.imageFileId || "",
         unitOfMeasure: (selectedProduct as any).unitOfMeasure || "pcs",
       });
-      setSelectedSupplier(selectedProduct.supplierId || "");
+      const productWarehouse = (selectedProduct as any).warehouseId;
+      const productSupplier = selectedProduct.supplierId;
+      
+      // Set either warehouse or supplier based on what exists
+      if (productWarehouse) {
+        setSelectedWarehouse(productWarehouse);
+        setSelectedSupplier("");
+      } else {
+        setSelectedSupplier(productSupplier || "");
+        setSelectedWarehouse("");
+      }
     } else {
       // Reset form to default values for adding a new product
       reset({
@@ -141,6 +154,7 @@ export default function AddProductDialog({
         unitOfMeasure: "pcs",
       });
       setSelectedSupplier("");
+      setSelectedWarehouse("");
     }
   }, [selectedProduct, open, reset]);
 
@@ -166,8 +180,9 @@ export default function AddProductDialog({
           price: price,
           quantity: quantity,
           status,
-          supplierId: selectedSupplier,
+          supplierId: selectedSupplier || undefined,
           userId: userId,
+          warehouseId: selectedWarehouse || undefined,
           imageUrl: data.imageUrl || undefined,
           imageFileId: data.imageFileId || undefined,
           unitOfMeasure: data.unitOfMeasure,
@@ -184,7 +199,8 @@ export default function AddProductDialog({
           price: price,
           quantity: quantity,
           status,
-          supplierId: selectedSupplier,
+          supplierId: selectedSupplier || undefined,
+          warehouseId: selectedWarehouse || undefined,
           imageUrl: data.imageUrl || undefined,
           imageFileId: data.imageFileId || undefined,
           unitOfMeasure: data.unitOfMeasure,
@@ -201,7 +217,8 @@ export default function AddProductDialog({
   };
 
   const isSubmitting = createProductMutation.isPending || updateProductMutation.isPending;
-  const isFormValid = !!methods.watch("productName") && !!selectedSupplier;
+  // Form is valid if product name AND (either supplier OR warehouse) is selected
+  const isFormValid = !!methods.watch("productName") && (!!selectedSupplier || !!selectedWarehouse);
 
   const handleOpenChange = (newOpen: boolean) => {
     if (newOpen) {
@@ -284,13 +301,18 @@ export default function AddProductDialog({
               <ImageField />
               <div className="mt-5 flex flex-col gap-2">
                 <label className="text-sm font-medium text-white/80">
-                  Site
+                  Site <span className="text-white/50">(or select Warehouse below)</span>
                 </label>
                 <Select
                   value={selectedSupplier}
-                  onValueChange={(value) => setSelectedSupplier(value)}
+                  onValueChange={(value) => {
+                    setSelectedSupplier(value);
+                    // Auto-clear warehouse when site is selected
+                    setSelectedWarehouse("");
+                  }}
+                  disabled={!!selectedWarehouse}
                 >
-                  <SelectTrigger className="h-11 w-full dark:border-white/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm text-white placeholder:text-white/40 focus:ring-rose-500/50 ">
+                  <SelectTrigger className="h-11 w-full dark:border-white/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm text-white placeholder:text-white/40 focus:ring-rose-500/50 disabled:opacity-50 disabled:cursor-not-allowed">
                     <SelectValue placeholder="Select Site" />
                   </SelectTrigger>
                   <SelectContent
@@ -310,6 +332,46 @@ export default function AddProductDialog({
                     ))}
                   </SelectContent>
                 </Select>
+                {selectedWarehouse && (
+                  <p className="text-xs text-white/50">Warehouse selected. Clear it to select a site.</p>
+                )}
+              </div>
+              <div className="mt-5 flex flex-col gap-2">
+                <label className="text-sm font-medium text-white/80">
+                  Warehouse <span className="text-white/50">(or select Site above)</span>
+                </label>
+                <Select
+                  value={selectedWarehouse}
+                  onValueChange={(value) => {
+                    setSelectedWarehouse(value);
+                    // Auto-clear supplier when warehouse is selected
+                    setSelectedSupplier("");
+                  }}
+                  disabled={!!selectedSupplier}
+                >
+                  <SelectTrigger className="h-11 w-full dark:border-white/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm text-white placeholder:text-white/40 focus:ring-rose-500/50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <SelectValue placeholder="Select Warehouse" />
+                  </SelectTrigger>
+                  <SelectContent
+                    className="dark:border-white/10 bg-white/80 dark:bg-popover/50 backdrop-blur-sm z-[110]"
+                    position="popper"
+                    sideOffset={5}
+                    align="start"
+                  >
+                    {warehouses.map((warehouse) => (
+                      <SelectItem
+                        key={warehouse.id}
+                        value={warehouse.id}
+                        className="cursor-pointer text-gray-900 dark:text-white focus:bg-rose-100 dark:focus:bg-white/10 focus:text-gray-900 dark:focus:text-white"
+                      >
+                        {warehouse.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {selectedSupplier && (
+                  <p className="text-xs text-white/50">Site selected. Clear it to select a warehouse.</p>
+                )}
               </div>
             </div>
             <DialogFooter className="mt-9 mb-4 flex flex-col sm:flex-row items-center gap-4">

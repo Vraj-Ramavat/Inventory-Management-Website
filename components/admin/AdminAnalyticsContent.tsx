@@ -47,6 +47,8 @@ import { format } from "date-fns";
 import type { DashboardStats } from "@/types";
 import ForecastingSection from "@/components/admin/ForecastingSection";
 
+import { formatCurrency } from "lib/currency";
+
 const NUMBER_LOCALE = "en-US";
 
 function formatNumber(
@@ -54,14 +56,6 @@ function formatNumber(
   options?: Intl.NumberFormatOptions,
 ): string {
   return (value ?? 0).toLocaleString(NUMBER_LOCALE, options);
-}
-
-function formatCurrency(value: number | undefined | null): string {
-  if (value === undefined || value === null) return "$0.00";
-  return `$${formatNumber(value, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
 }
 
 export type AdminAnalyticsContentProps = {
@@ -101,7 +95,7 @@ export default function AdminAnalyticsContent({
     const last = stats.trends?.[stats.trends.length - 1];
     if (last) {
       parts.push(
-        `Last month trend: ${last.orders ?? 0} orders, $${formatNumber(last.revenue ?? 0)} revenue, ${last.products ?? 0} new products, ${last.invoices ?? 0} invoices.`,
+        `Last month trend: ${last.orders ?? 0} orders, ${formatCurrency(last.revenue ?? 0)} revenue, ${last.products ?? 0} new products, ${last.invoices ?? 0} invoices.`,
       );
     }
     return parts.join(" ");
@@ -499,7 +493,7 @@ export default function AdminAnalyticsContent({
                                 {p.totalQuantity}
                               </td>
                               <td className="py-2 text-right">
-                                ${formatNumber(p.totalRevenue)}
+                                {formatCurrency(p.totalRevenue)}
                               </td>
                             </tr>
                           ))}
@@ -864,7 +858,7 @@ export default function AdminAnalyticsContent({
                         >
                           <span className="truncate">{o.orderNumber}</span>
                           <span className="text-muted-foreground shrink-0">
-                            ${formatNumber(o.total)}
+                            {formatCurrency(o.total)}
                           </span>
                         </Link>
                         <p className="text-xs text-muted-foreground">

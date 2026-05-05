@@ -45,6 +45,7 @@ import type { OrderStatus, PaymentStatus } from "@/types";
 import { cn } from "@/lib/utils";
 import { OrderTrackingInfo, ShippingManagement } from "@/components/shipping";
 import ProductReviewsSection from "@/components/product-reviews/ProductReviewsSection";
+import { formatCurrency } from "lib/currency";
 
 const ORDER_STATUSES: { value: OrderStatus; label: string }[] = [
   { value: "pending", label: "Pending" },
@@ -558,13 +559,13 @@ export default function AdminOrderDetailContent({
                       </p>
                     )}
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                      Quantity: {item.quantity} × $
+                      Quantity: {item.quantity} × {formatCurrency(item.price)}
                       {Number(item.price).toFixed(2)}
                     </p>
                   </div>
                   <div className="text-left sm:text-right mt-2 sm:mt-0 flex flex-col items-end gap-2">
                     <p className="font-semibold text-sky-600 dark:text-sky-400 text-lg">
-                      ${Number(item.subtotal).toFixed(2)}
+                      {formatCurrency(item.subtotal)}
                     </p>
                     {order.paymentStatus === "paid" && item.productId && (
                       <ProductReviewsSection
@@ -829,14 +830,14 @@ export default function AdminOrderDetailContent({
                 Subtotal:
               </span>
               <span className="font-medium text-gray-900 dark:text-white">
-                ${Number(order.subtotal).toFixed(2)}
+                {formatCurrency(order.subtotal)}
               </span>
             </div>
             {order.tax != null && order.tax > 0 && (
               <div className="flex justify-between text-sm p-2 rounded-lg">
                 <span className="text-gray-600 dark:text-gray-400">Tax:</span>
                 <span className="font-medium text-gray-900 dark:text-white">
-                  ${Number(order.tax).toFixed(2)}
+                  {formatCurrency(order.tax)}
                 </span>
               </div>
             )}
@@ -846,7 +847,7 @@ export default function AdminOrderDetailContent({
                   Shipping:
                 </span>
                 <span className="font-medium text-gray-900 dark:text-white">
-                  ${Number(order.shipping).toFixed(2)}
+                  {formatCurrency(order.shipping)}
                 </span>
               </div>
             )}
@@ -856,7 +857,7 @@ export default function AdminOrderDetailContent({
                   Discount:
                 </span>
                 <span className="font-medium text-rose-600 dark:text-rose-400">
-                  -${Number(order.discount).toFixed(2)}
+                  -{formatCurrency(order.discount)}
                 </span>
               </div>
             )}
@@ -864,7 +865,7 @@ export default function AdminOrderDetailContent({
             <div className="flex justify-between text-lg font-semibold p-3 rounded-xl border">
               <span className="text-gray-900 dark:text-white">Total:</span>
               <span className="text-emerald-600 dark:text-emerald-400">
-                ${Number(order.total).toFixed(2)}
+                {formatCurrency(order.total)}
               </span>
             </div>
           </div>
@@ -1010,7 +1011,7 @@ export default function AdminOrderDetailContent({
                     Cancel this order and issue a full refund via Stripe?
                     Amount:{" "}
                     <span className="font-semibold">
-                      ${Number(order.total).toFixed(2)}
+                      {formatCurrency(order.total)}
                     </span>
                     . Status will be cancelled, stock restored, invoice
                     cancelled, and all related pages will update.

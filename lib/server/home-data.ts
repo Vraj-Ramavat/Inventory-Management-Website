@@ -93,6 +93,36 @@ export async function getProductsForUser(userId: string): Promise<ProductForHome
   const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
   const supplierMap = new Map(suppliers.map((s) => [s.id, s.name]));
 
+  // Prefer warehouse allocations over supplier attribution when building the
+  // server-rendered product list (to avoid showing fallback suppliers).
+  const productIds = products.map((p) => p.id);
+  const allocations = productIds.length
+    ? await prisma.stockAllocation.findMany({
+        where: { productId: { in: productIds } },
+        select: { productId: true, quantity: true, reservedQuantity: true, warehouseId: true },
+      })
+    : [];
+  const productHasAllocation = new Set(
+    allocations
+      .filter((a) => (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0)
+      .map((a) => a.productId),
+  );
+  const warehouseIds = Array.from(new Set(allocations.map((a) => a.warehouseId).filter(Boolean)));
+  const warehouses = warehouseIds.length
+    ? await prisma.warehouse.findMany({ where: { id: { in: warehouseIds } }, select: { id: true, name: true } })
+    : [];
+  const warehouseNameById = new Map(warehouses.map((w) => [w.id, w.name]));
+  const productWarehousesMap = new Map<string, string[]>(
+    allocations.reduce((acc, a) => {
+      const available = (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0;
+      if (!available) return acc;
+      const name = warehouseNameById.get(a.warehouseId) || "Unknown Warehouse";
+      const existing = acc.get(a.productId) || [];
+      acc.set(a.productId, [...existing, name]);
+      return acc;
+    }, new Map<string, string[]>()) as Map<string, string[]>,
+  );
+
   const transformed: ProductForHome[] = products.map((product) => ({
     id: product.id,
     name: product.name,
@@ -101,9 +131,11 @@ export async function getProductsForUser(userId: string): Promise<ProductForHome
     quantity: Number(product.quantity),
     status: product.status,
     categoryId: product.categoryId,
-    supplierId: product.supplierId,
+    supplierId: productHasAllocation.has(product.id) ? null : product.supplierId,
     category: categoryMap.get(product.categoryId) || "Unknown",
-    supplier: supplierMap.get(product.supplierId) || "Unknown",
+    supplier: productHasAllocation.has(product.id)
+      ? "Unknown"
+      : supplierMap.get(product.supplierId) || "Unknown",
     userId: product.userId,
     createdBy: product.createdBy,
     updatedBy: product.updatedBy || null,
@@ -113,6 +145,8 @@ export async function getProductsForUser(userId: string): Promise<ProductForHome
     imageUrl: product.imageUrl ?? null,
     imageFileId: product.imageFileId ?? null,
     expirationDate: product.expirationDate?.toISOString() ?? null,
+    // lightweight warehouse summary for server-rendered pages
+    ...(productHasAllocation.has(product.id) && { warehouseSummary: productWarehousesMap.get(product.id) || [] }),
   }));
 
   await setCache(cacheKey, transformed, 300);
@@ -163,6 +197,36 @@ export async function getProductsBySupplierId(
     ownerUsers.map((u) => [u.id, u.name ?? u.id]),
   );
 
+  // Prefer warehouse allocations over supplier attribution when building the
+  // server-rendered product list (to avoid showing fallback suppliers).
+  const productIds = products.map((p) => p.id);
+  const allocations = productIds.length
+    ? await prisma.stockAllocation.findMany({
+        where: { productId: { in: productIds } },
+        select: { productId: true, quantity: true, reservedQuantity: true, warehouseId: true },
+      })
+    : [];
+  const productHasAllocation = new Set(
+    allocations
+      .filter((a) => (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0)
+      .map((a) => a.productId),
+  );
+  const warehouseIds = Array.from(new Set(allocations.map((a) => a.warehouseId).filter(Boolean)));
+  const warehouses = warehouseIds.length
+    ? await prisma.warehouse.findMany({ where: { id: { in: warehouseIds } }, select: { id: true, name: true } })
+    : [];
+  const warehouseNameById = new Map(warehouses.map((w) => [w.id, w.name]));
+  const productWarehousesMap = new Map<string, string[]>(
+    allocations.reduce((acc, a) => {
+      const available = (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0;
+      if (!available) return acc;
+      const name = warehouseNameById.get(a.warehouseId) || "Unknown Warehouse";
+      const existing = acc.get(a.productId) || [];
+      acc.set(a.productId, [...existing, name]);
+      return acc;
+    }, new Map<string, string[]>()) as Map<string, string[]>,
+  );
+
   const transformed: ProductForHome[] = products.map((product) => ({
     id: product.id,
     name: product.name,
@@ -171,9 +235,11 @@ export async function getProductsBySupplierId(
     quantity: Number(product.quantity),
     status: product.status,
     categoryId: product.categoryId,
-    supplierId: product.supplierId,
+    supplierId: productHasAllocation.has(product.id) ? null : product.supplierId,
     category: categoryMap.get(product.categoryId) || "Unknown",
-    supplier: supplierMap.get(product.supplierId) || "Unknown",
+    supplier: productHasAllocation.has(product.id)
+      ? "Unknown"
+      : supplierMap.get(product.supplierId) || "Unknown",
     userId: product.userId,
     createdBy: product.createdBy,
     updatedBy: product.updatedBy || null,
@@ -184,6 +250,7 @@ export async function getProductsBySupplierId(
     imageFileId: product.imageFileId ?? null,
     expirationDate: product.expirationDate?.toISOString() ?? null,
     productOwnerName: ownerNameMap.get(product.userId) ?? null,
+    ...(productHasAllocation.has(product.id) && { warehouseSummary: productWarehousesMap.get(product.id) || [] }),
   }));
 
   await setCache(cacheKey, transformed, 300);

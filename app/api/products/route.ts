@@ -120,6 +120,38 @@ export async function GET(request: NextRequest) {
       ownerUsers.map((u) => [u.id, u.name ?? u.id]),
     );
 
+    // Fetch stock allocations for these products so we can prefer warehouse
+    // allocations over supplier/site attribution in listings.
+    const productIds = products.map((p) => p.id);
+    const allocations = productIds.length
+      ? await prisma.stockAllocation.findMany({
+          where: { productId: { in: productIds } },
+          select: { productId: true, quantity: true, reservedQuantity: true, warehouseId: true },
+        })
+      : [];
+    const productHasAllocation = new Set(
+      allocations
+        .filter((a) => (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0)
+        .map((a) => a.productId),
+    );
+
+    // If allocations reference warehouses, fetch warehouse names for a summary
+    const warehouseIds = Array.from(new Set(allocations.map((a) => a.warehouseId).filter(Boolean)));
+    const warehouses = warehouseIds.length
+      ? await prisma.warehouse.findMany({ where: { id: { in: warehouseIds } }, select: { id: true, name: true } })
+      : [];
+    const warehouseNameById = new Map(warehouses.map((w) => [w.id, w.name]));
+    const productWarehousesMap = new Map<string, string[]>(
+      allocations.reduce((acc, a) => {
+        const available = (Number(a.quantity) - Number(a.reservedQuantity || 0)) > 0;
+        if (!available) return acc;
+        const name = warehouseNameById.get(a.warehouseId) || "Unknown Warehouse";
+        const existing = acc.get(a.productId) || [];
+        acc.set(a.productId, [...existing, name]);
+        return acc;
+      }, new Map<string, string[]>()) as Map<string, string[]>,
+    );
+
     // Transform products with lookups
     const transformedProducts = products.map((product) => ({
       id: product.id,
@@ -130,9 +162,17 @@ export async function GET(request: NextRequest) {
       reservedQuantity: Number(product.reservedQuantity || 0),
       status: product.status,
       categoryId: product.categoryId,
-      supplierId: product.supplierId,
+      // If a product has explicit warehouse allocations, do not present
+      // the supplier/site in the product listing (it may be a fallback).
+      supplierId: productHasAllocation.has(product.id) ? null : product.supplierId,
       category: categoryMap.get(product.categoryId) || "Unknown",
-      supplier: supplierMap.get(product.supplierId) || "Unknown",
+      supplier: productHasAllocation.has(product.id)
+        ? null
+        : supplierMap.get(product.supplierId) || "Unknown",
+      // Provide a small warehouse summary so UI can render warehouse names
+      warehouseSummary: productHasAllocation.has(product.id)
+        ? productWarehousesMap.get(product.id) || []
+        : undefined,
       userId: product.userId,
       createdBy: product.createdBy,
       updatedBy: product.updatedBy || null,
@@ -183,6 +223,7 @@ export async function POST(request: NextRequest) {
       status,
       categoryId,
       supplierId,
+      warehouseId,
       imageUrl,
       imageFileId,
       expirationDate,
@@ -193,78 +234,134 @@ export async function POST(request: NextRequest) {
     // Validate required fields
     if (!name || price === undefined || quantity === undefined) {
       return NextResponse.json(
-        { error: "Missing required fields: Name, Price, Quantity, and Supplier must be provided" },
+        { error: "Missing required fields: Name, Price, Quantity, and either Supplier or Warehouse must be provided" },
+        { status: 400 },
+      );
+    }
+
+    // Validate that either supplierId or warehouseId is provided, but not both
+    if (!supplierId && !warehouseId) {
+      return NextResponse.json(
+        { error: "Either Supplier (Site) or Warehouse must be provided" },
+        { status: 400 },
+      );
+    }
+
+    if (supplierId && warehouseId) {
+      return NextResponse.json(
+        { error: "Cannot select both Supplier (Site) and Warehouse. Please choose one." },
         { status: 400 },
       );
     }
 
     let resolvedSupplierId = supplierId;
-    if (session.role === "supplier") {
-      const ownSupplierRef = await getSupplierByUserId(userId);
-      const ownSupplier = ownSupplierRef
-        ? await prisma.supplier.findUnique({
-            where: { id: ownSupplierRef.id },
-            select: { id: true, createdBy: true },
-          })
-        : null;
-      if (!ownSupplier) {
+    let supplier: any = null;
+    let warehouse: any = null;
+    
+    // Handle supplier resolution only if supplierId is provided
+    if (supplierId) {
+      if (session.role === "supplier") {
+        const ownSupplierRef = await getSupplierByUserId(userId);
+        const ownSupplier = ownSupplierRef
+          ? await prisma.supplier.findUnique({
+              where: { id: ownSupplierRef.id },
+              select: { id: true, createdBy: true },
+            })
+          : null;
+        if (!ownSupplier) {
+          return NextResponse.json(
+            { error: "Supplier account is not linked to a site." },
+            { status: 400 },
+          );
+        }
+        const assignment = await getAssignedSupplierIdForSiteManager(userId);
+        if (
+          assignment.hasExplicitAssignment &&
+          assignment.supplierId &&
+          resolvedSupplierId &&
+          resolvedSupplierId !== assignment.supplierId
+        ) {
+          return NextResponse.json(
+            { error: "You do not have access to the selected site." },
+            { status: 403 },
+          );
+        }
+        resolvedSupplierId =
+          assignment.hasExplicitAssignment && assignment.supplierId
+            ? assignment.supplierId
+            : ownSupplier.id;
+
+        // Keep ownership aligned with existing supplier-site owner so admin portal sees supplier-added products.
+        const existingSupplierProduct = await prisma.product.findFirst({
+          where: { supplierId: ownSupplier.id },
+          select: { userId: true },
+          orderBy: { createdAt: "desc" },
+        });
+        ownerUserId = existingSupplierProduct?.userId ?? userId;
+
+        if (ownerUserId === userId && ownSupplier.createdBy) {
+          const creator = await prisma.user.findUnique({
+            where: { id: ownSupplier.createdBy },
+            select: { id: true, role: true },
+          });
+          if (creator?.role === "admin") {
+            ownerUserId = creator.id;
+          }
+        }
+
+        if (ownerUserId === userId) {
+          const fallbackAdmin = await prisma.user.findFirst({
+            where: { role: "admin" },
+            select: { id: true },
+            orderBy: { createdAt: "asc" },
+          });
+          if (fallbackAdmin?.id) {
+            ownerUserId = fallbackAdmin.id;
+          }
+        }
+      }
+
+      // Validate that the supplier exists
+      const supplier = await prisma.supplier.findUnique({
+        where: { id: resolvedSupplierId },
+      });
+
+      if (!supplier) {
         return NextResponse.json(
-          { error: "Supplier account is not linked to a site." },
+          { error: "Selected Supplier does not exist." },
           { status: 400 },
         );
       }
-      const assignment = await getAssignedSupplierIdForSiteManager(userId);
-      if (
-        assignment.hasExplicitAssignment &&
-        assignment.supplierId &&
-        resolvedSupplierId &&
-        resolvedSupplierId !== assignment.supplierId
-      ) {
-        return NextResponse.json(
-          { error: "You do not have access to the selected site." },
-          { status: 403 },
-        );
-      }
-      resolvedSupplierId =
-        assignment.hasExplicitAssignment && assignment.supplierId
-          ? assignment.supplierId
-          : ownSupplier.id;
+    }
 
-      // Keep ownership aligned with existing supplier-site owner so admin portal sees supplier-added products.
-      const existingSupplierProduct = await prisma.product.findFirst({
-        where: { supplierId: ownSupplier.id },
-        select: { userId: true },
-        orderBy: { createdAt: "desc" },
+    // Handle warehouse validation if warehouseId is provided
+    if (warehouseId) {
+      warehouse = await prisma.warehouse.findUnique({
+        where: { id: warehouseId },
       });
-      ownerUserId = existingSupplierProduct?.userId ?? userId;
 
-      if (ownerUserId === userId && ownSupplier.createdBy) {
-        const creator = await prisma.user.findUnique({
-          where: { id: ownSupplier.createdBy },
-          select: { id: true, role: true },
-        });
-        if (creator?.role === "admin") {
-          ownerUserId = creator.id;
-        }
-      }
-
-      if (ownerUserId === userId) {
-        const fallbackAdmin = await prisma.user.findFirst({
-          where: { role: "admin" },
-          select: { id: true },
-          orderBy: { createdAt: "asc" },
-        });
-        if (fallbackAdmin?.id) {
-          ownerUserId = fallbackAdmin.id;
-        }
+      if (!warehouse) {
+        return NextResponse.json(
+          { error: "Selected Warehouse does not exist." },
+          { status: 400 },
+        );
       }
     }
 
-    if (!resolvedSupplierId) {
-      return NextResponse.json(
-        { error: "Missing required fields: Name, Price, Quantity, and Supplier must be provided" },
-        { status: 400 },
-      );
+    // If a warehouse is selected but no supplier was provided, pick a fallback
+    // supplier so the Product's required supplier relation is satisfied.
+    if (!resolvedSupplierId && warehouseId) {
+      const fallbackSupplier =
+        (await prisma.supplier.findFirst({ where: { userId: ownerUserId } })) ||
+        (await prisma.supplier.findFirst());
+
+      if (!fallbackSupplier) {
+        return NextResponse.json(
+          { error: "No supplier exists to associate with the product." },
+          { status: 400 },
+        );
+      }
+      resolvedSupplierId = fallbackSupplier.id;
     }
 
     // Handle Category: Use provided categoryId or find/create "General"
@@ -299,17 +396,9 @@ export async function POST(request: NextRequest) {
       }
       effectiveCategoryId = category.id;
     }
-    
-    const supplier = await prisma.supplier.findUnique({
-      where: { id: resolvedSupplierId },
-    });
 
-    if (!supplier) {
-      return NextResponse.json(
-        { error: "Selected Supplier does not exist." },
-        { status: 400 },
-      );
-    }
+    // Debug: log resolved supplier/warehouse before creating product
+    logger.info(`Creating product - resolvedSupplierId=${resolvedSupplierId}, warehouseId=${warehouseId}, ownerUserId=${ownerUserId}`);
 
     // Create product with audit fields
     const product = await prisma.product.create({
@@ -320,8 +409,9 @@ export async function POST(request: NextRequest) {
         status,
         userId: ownerUserId,
         createdBy: userId,
-        categoryId: effectiveCategoryId,
-        supplierId: resolvedSupplierId,
+        // Use nested connect for relations to satisfy Prisma's relation requirements
+        category: { connect: { id: effectiveCategoryId } },
+        supplier: { connect: { id: resolvedSupplierId } },
         imageUrl: imageUrl || null,
         imageFileId: imageFileId || null,
         expirationDate: expirationDate ? new Date(expirationDate) : null,
@@ -329,6 +419,27 @@ export async function POST(request: NextRequest) {
         initialStock: initialStock || 0,
       },
     });
+
+    // If a warehouse was selected, create or update stock allocation for this product
+    if (warehouseId) {
+      try {
+        await prisma.stockAllocation.upsert({
+          where: { productId_warehouseId: { productId: product.id, warehouseId } },
+          create: {
+            productId: product.id,
+            warehouseId,
+            quantity: Number(quantity || 0),
+            reservedQuantity: 0,
+            userId,
+          },
+          update: {
+            quantity: Number(quantity || 0),
+          },
+        });
+      } catch (e) {
+        logger.error("Failed to create/update stock allocation:", e);
+      }
+    }
 
     createAuditLog({
       userId,
@@ -403,8 +514,10 @@ export async function POST(request: NextRequest) {
       status: product.status,
       categoryId: product.categoryId,
       supplierId: product.supplierId,
+      warehouseId: product.warehouseId,
       category: category?.name || "Unknown",
       supplier: supplier?.name || "Unknown",
+      warehouse: warehouse?.name || "Unknown",
       userId: product.userId,
       createdBy: product.createdBy,
       updatedBy: product.updatedBy || null,
@@ -451,6 +564,7 @@ export async function PUT(request: NextRequest) {
       status,
       categoryId,
       supplierId,
+      warehouseId,
       imageUrl,
       imageFileId,
       expirationDate,
@@ -531,6 +645,9 @@ export async function PUT(request: NextRequest) {
         ...(status && { status }),
         ...(effectiveCategoryId && { categoryId: effectiveCategoryId }),
         ...(supplierId && { supplierId }),
+        ...(warehouseId !== undefined && {
+          warehouseId: warehouseId === "" ? null : warehouseId,
+        }),
         ...(imageUrl !== undefined && {
           imageUrl: imageUrl === "" ? null : imageUrl,
         }),
@@ -557,6 +674,7 @@ export async function PUT(request: NextRequest) {
     if (status && status !== existingProduct.status) fieldsUpdated.push("Status");
     if (categoryId && categoryId !== existingProduct.categoryId) fieldsUpdated.push("Category");
     if (supplierId && supplierId !== existingProduct.supplierId) fieldsUpdated.push("Supplier");
+    if (warehouseId !== undefined && warehouseId !== existingProduct.warehouseId) fieldsUpdated.push("Warehouse");
     if (imageUrl !== undefined) fieldsUpdated.push("Image");
     if (expirationDate !== undefined) fieldsUpdated.push("Expiration Date");
 

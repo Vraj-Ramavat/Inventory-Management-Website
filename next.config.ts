@@ -4,6 +4,22 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactStrictMode: true, // Enable React Strict Mode for better development debugging
 
+  // Rewrites for URL routing (keeps /sites in the URL while serving /suppliers content)
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/sites",
+          destination: "/suppliers",
+        },
+        {
+          source: "/sites/:path*",
+          destination: "/suppliers/:path*",
+        },
+      ],
+    };
+  },
+
   // Image optimization
   images: {
     remotePatterns: [

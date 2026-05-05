@@ -224,7 +224,12 @@ export async function GET(
     );
 
     const siteQuantityMap = new Map<string, number>();
-    if (product.supplierId) {
+    const hasWarehouseAllocations = stockAllocations.length > 0;
+    // If there are explicit warehouse allocations for this product, prefer those
+    // as the source of truth for where stock is held. Do not attribute the
+    // product quantity to the supplier (site) in that case, since supplier may
+    // be a fallback used only to satisfy DB relations.
+    if (!hasWarehouseAllocations && product.supplierId) {
       siteQuantityMap.set(product.supplierId, Number(product.quantity));
     }
 
@@ -358,14 +363,20 @@ export async function GET(
             status: category.status,
           }
         : null,
-      supplier: supplier
-        ? {
-            id: supplier.id,
-            name: supplier.name,
-            description: supplier.description,
-            status: supplier.status,
-          }
-        : null,
+      // Only expose `supplier` as the "Source Site" when it represents
+      // an actual site-level location. For products with explicit
+      // warehouse allocations (warehouse-only products) we hide the
+      // supplier in the response unless siteLocations indicate the
+      // supplier has quantity (e.g., due to transfers).
+      supplier:
+        supplier && (siteLocations.some((s) => s.siteId === product.supplierId) || stockAllocations.length === 0)
+          ? {
+              id: supplier.id,
+              name: supplier.name,
+              description: supplier.description,
+              status: supplier.status,
+            }
+          : null,
       userId: product.userId,
       createdBy: product.createdBy,
       updatedBy: product.updatedBy || null,

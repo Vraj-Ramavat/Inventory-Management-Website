@@ -28,4 +28,18 @@ export interface FinancePortalStats {
 export interface FinancePortalData {
   stats: FinancePortalStats;
   activities: FinancePortalActivity[];
+  usedByWarehouse?: FinanceUsageDetail[];
+  usedBySite?: FinanceUsageDetail[];
+}
+
+export interface FinanceUsageDetail {
+  label: string;
+  date: string;
+  productName: string;
+  quantityChanged: number;
+  changedValue: number;
+  usedValue: number;
+  unusedValue: number;
+  isSummary?: boolean;
+  type?: 'current_stock' | 'usage_history'; // 'current_stock' for StockAllocation, 'usage_history' for StockAdjustment
 }

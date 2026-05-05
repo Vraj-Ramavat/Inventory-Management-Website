@@ -10,6 +10,7 @@
  */
 
 import { PrismaClient } from "@prisma/client";
+import { formatCurrency } from "../lib/currency";
 
 const prisma = new PrismaClient();
 
@@ -41,7 +42,7 @@ async function checkAllData() {
     console.log(`   Total: ${products.length} product(s)`);
     if (products.length > 0) {
       products.forEach((product, index) => {
-        console.log(`   ${index + 1}. ${product.name} (SKU: ${product.sku}) - Qty: ${product.quantity}, Price: $${product.price}, Status: ${product.status}`);
+        console.log(`   ${index + 1}. ${product.name} (SKU: ${product.sku}) - Qty: ${product.quantity}, Price: ${formatCurrency(Number(product.price))}, Status: ${product.status}`);
         console.log(`      Category ID: ${product.categoryId || 'N/A'}, Supplier ID: ${product.supplierId || 'N/A'}`);
         console.log(`      Created: ${product.createdAt.toLocaleDateString()}`);
       });

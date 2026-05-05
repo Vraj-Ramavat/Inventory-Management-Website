@@ -3,8 +3,10 @@
  * Server-side PDF generation for invoices
  */
 
+
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
+import { formatCurrency } from "lib/currency";
 
 interface InvoiceItem {
   productName: string;
@@ -69,10 +71,6 @@ function formatDate(date: Date | string): string {
 /**
  * Format currency
  */
-function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
-}
-
 /**
  * Generate Invoice PDF
  * Returns base64 encoded PDF data

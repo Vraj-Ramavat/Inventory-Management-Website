@@ -60,8 +60,7 @@ export default function UserManagementList({
     const admin = allUsers.filter((u) => u.role === "admin").length;
     const supplier = allUsers.filter((u) => u.role === "supplier").length;
     const finance = allUsers.filter((u) => u.role === "finance").length;
-    const client = allUsers.filter((u) => u.role === "client").length;
-    return { total, admin, supplier, finance, client };
+    return { total, admin, supplier, finance };
   }, [allUsers]);
 
   return (
@@ -107,7 +106,6 @@ export default function UserManagementList({
             <AnalyticsCardSkeleton />
             <AnalyticsCardSkeleton />
             <AnalyticsCardSkeleton />
-            <AnalyticsCardSkeleton />
           </>
         ) : (
           <>
@@ -138,13 +136,6 @@ export default function UserManagementList({
               description="Users with role finance"
               icon={UserCircle}
               variant="blue"
-            />
-            <AnalyticsCard
-              title="Clients"
-              value={roleCounts.client}
-              description="Users with role client"
-              icon={UserCircle}
-              variant="amber"
             />
           </>
         )}

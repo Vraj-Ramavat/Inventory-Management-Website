@@ -1,15 +1,16 @@
 /**
- * Create Demo Accounts (Admin, Supplier & Finance)
+ * Create Demo Accounts (Admin, Site Manager & Finance)
  *
  * Creates three users in the DB for the login dropdown demo.
+ * Each user can have a separate password configured below.
  *
  * Creates:
- *   - test@admin.com    / 12345678  / "System Admin"       / role: admin
- *   - test@supplier.com / 12345678  / "Global Tech Supplier" / role: supplier
- *   - test@finance.com  / 12345678  / "Finance Department" / role: finance
+ *   - gkv.admin@admin.com    / gkvadmin12345678  / "System Admin"       / role: admin
+ *   - gkc.site@site.com / gkvsite@12345678  / "Site Manager" / role: supplier
+ *   - test@finance.com  / finance12345678  / "Finance Department" / role: finance
  *
  * For the supplier portal to work, links the first existing Supplier to
- * test@supplier.com (or creates a "Demo Supplier" if none exist).
+ * gkc.site@site.com (or creates a "Demo Supplier" if none exist).
  *
  * Usage (from project root, same DB as app/VPS):
  *   npx tsx scripts/create-demo-accounts.ts
@@ -20,33 +21,33 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-const PASSWORD_PLAIN = "12345678";
-
+// Configure separate passwords for each demo user here
 const DEMO_USERS = [
   {
-    email: "test@admin.com",
+    email: "gkv.admin@admin.com",
     name: "System Admin",
     role: "admin",
+    password: "gkvadmin12345678",
     googleId: "demo-admin",
   },
   {
-    email: "test@supplier.com",
-    name: "Global Tech Supplier",
+    email: "gkc.site@site.com",
+    name: "Site Manager",
     role: "supplier",
-    googleId: "demo-supplier",
+    password: "gkvsite@12345678",
+    googleId: "demo-site",
   },
   {
     email: "test@finance.com",
     name: "Finance Department",
     role: "finance",
+    password: "finance12345678",
     googleId: "demo-finance",
   },
 ] as const;
 
 async function main() {
   console.log("\n📦 Create demo accounts (admin + supplier + finance)\n");
-
-  const hashedPassword = await bcrypt.hash(PASSWORD_PLAIN, 10);
 
   for (const u of DEMO_USERS) {
     const existing = await prisma.user.findUnique({
@@ -59,6 +60,8 @@ async function main() {
       continue;
     }
 
+    const hashedPassword = await bcrypt.hash(u.password, 10);
+
     await prisma.user.create({
       data: {
         email: u.email,
@@ -69,11 +72,11 @@ async function main() {
         createdAt: new Date(),
       },
     });
-    console.log(`   ✅ Created ${u.email} (${u.name}, role: ${u.role})`);
+    console.log(`   ✅ Created ${u.email} (${u.name}, role: ${u.role}, password: ${u.password})`);
   }
 
   const supplierUser = await prisma.user.findUnique({
-    where: { email: "test@supplier.com" },
+    where: { email: "gkc.site@site.com" },
     select: { id: true },
   });
 
@@ -93,7 +96,7 @@ async function main() {
           updatedAt: new Date(),
         },
       });
-      console.log(`   ✅ Linked supplier "${firstSupplier.name}" to test@supplier.com`);
+      console.log(`   ✅ Linked supplier "${firstSupplier.name}" to gkc.site@site.com`);
     } else {
       await prisma.supplier.create({
         data: {
@@ -105,12 +108,15 @@ async function main() {
           updatedAt: new Date(),
         },
       });
-      console.log(`   ✅ Created "Demo Supplier" and linked to test@supplier.com`);
+      console.log(`   ✅ Created "Demo Supplier" and linked to gkc.site@site.com`);
     }
   }
 
-  console.log("\n   Password for all demo accounts: " + PASSWORD_PLAIN);
-  console.log("   Use the login dropdown to sign in as Admin, Supplier, or Finance.\n");
+  console.log("\n📝 Demo Account Credentials:");
+  console.log(`   • gkv.admin@admin.com / gkvadmin12345678`);
+  console.log(`   • gkc.site@site.com / gkvsite@12345678`);
+  console.log(`   • test@finance.com / finance12345678`);
+  console.log("   Use the login dropdown to sign in with any account.\n");
 }
 
 main()

@@ -18,6 +18,7 @@ import { SuppliersDropDown } from "@/components/supplier/SupplierFilter";
 import { PaginationType } from "@/components/shared/PaginationSelector";
 import { ProductImportDialog } from "./ProductImportDialog";
 import { fetchExportStats } from "@/lib/export/export-sales-stats";
+import { formatCurrency } from "lib/currency";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -124,11 +125,11 @@ export default function FiltersAndActions({
 
       const csvData = filteredProducts.map((product) => ({
         "Product Name": product.name,
-        Price: `$${product.price.toFixed(2)}`,
+        Price: formatCurrency(product.price),
         Quantity: product.quantity,
         Status: product.status,
         Category: product.category || "Unknown",
-        Site: product.supplier || "Unknown",
+        Site: product.supplier || (product.warehouseSummary ? product.warehouseSummary.join(", ") : "Unknown"),
         "Created Date": new Date(product.createdAt).toLocaleDateString(),
       }));
 
@@ -188,7 +189,7 @@ export default function FiltersAndActions({
         "Used Valuation": salesStats[product.id]?.usedProductsValuation ?? 0,
         Status: product.status,
         Category: product.category || "Unknown",
-        Site: product.supplier || "Unknown",
+        Site: product.supplier || (product.warehouseSummary ? product.warehouseSummary.join(", ") : "Unknown"),
         "Created Date": new Date(product.createdAt).toLocaleDateString(),
       }));
 

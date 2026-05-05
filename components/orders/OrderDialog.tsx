@@ -52,6 +52,7 @@ import {
   type UpdateOrderFormData,
 } from "@/lib/validations";
 import { FormField, FormNumberField } from "@/components/forms";
+import { formatCurrency } from "lib/currency";
 import type {
   Order,
   OrderStatus,
@@ -129,7 +130,7 @@ const paymentStatusOptions: Array<{ value: PaymentStatus; label: string }> = [
 
 /** Tax: 7% of subtotal (hardcoded). */
 const TAX_RATE = 0.07;
-/** Shipping: fixed $4.99 (hardcoded). */
+/** Shipping: fixed ₹4.99 (hardcoded). */
 const SHIPPING_FIXED = 4.99;
 
 /**
@@ -1056,7 +1057,7 @@ export default function OrderDialog({
                                         value={product.id}
                                         className="cursor-pointer text-gray-900 dark:text-white focus:bg-violet-100 dark:focus:bg-white/10 focus:text-gray-900 dark:focus:text-white"
                                       >
-                                        {product.name} - $
+                                        {product.name} - ₹
                                         {Number(product.price).toFixed(2)}{" "}
                                         (Stock: {product.quantity})
                                       </SelectItem>
@@ -1157,7 +1158,7 @@ export default function OrderDialog({
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             {/* Subtotal - aligned with product column */}
                             <div className="text-sm text-white/70">
-                              Subtotal: ${itemSubtotal.toFixed(2)} (
+                              Subtotal: {formatCurrency(itemSubtotal)} (
                               {selectedProduct.name} × {quantity || 0})
                             </div>
                             {/* Stock validation warning - aligned with quantity column */}
@@ -1306,25 +1307,25 @@ export default function OrderDialog({
                   <div className="p-4 border rounded-lg bg-white/5 space-y-2">
                     <div className="flex justify-between text-sm text-white/70">
                       <span>Subtotal:</span>
-                      <span>${subtotal.toFixed(2)}</span>
+                      <span>{formatCurrency(subtotal)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-white/70">
                       <span>Tax (7%):</span>
-                      <span>${orderFees.taxAmount.toFixed(2)}</span>
+                      <span>{formatCurrency(orderFees.taxAmount)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-white/70">
                       <span>Shipping:</span>
-                      <span>${orderFees.shippingAmount.toFixed(2)}</span>
+                      <span>{formatCurrency(orderFees.shippingAmount)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-white/70">
                       <span>Discount ({orderFees.discountPercent}%):</span>
                       <span className="text-red-400">
-                        -${orderFees.discountAmount.toFixed(2)}
+                        -{formatCurrency(orderFees.discountAmount)}
                       </span>
                     </div>
                     <div className="flex justify-between text-base font-semibold text-white pt-2 border-t">
                       <span>Total:</span>
-                      <span>${total.toFixed(2)}</span>
+                      <span>{formatCurrency(total)}</span>
                     </div>
                   </div>
                 </div>

@@ -3,7 +3,7 @@
  *
  * Lists all users in the DB with email and role. Use after:
  *   1) Confirm the seeded or bootstrapped admin account has role "admin"
- *   2) Running create-demo-accounts.ts → confirm 4 users: one admin, one client, one supplier, one finance
+ *   2) Running create-demo-accounts.ts → confirm 3 users: one admin, one supplier, one finance
  *
  * Usage:
  *   npx tsx scripts/verify-demo-accounts.ts
@@ -32,18 +32,17 @@ async function main() {
   }
 
   const adminCount = users.filter((u) => u.role === "admin").length;
-  const clientCount = users.filter((u) => u.role === "client").length;
   const supplierCount = users.filter((u) => u.role === "supplier").length;
   const financeCount = users.filter((u) => u.role === "finance").length;
 
   console.log("\n---");
   console.log(`   Total: ${users.length} user(s)`);
-  console.log(`   admin: ${adminCount}, client: ${clientCount}, supplier: ${supplierCount}, finance: ${financeCount}`);
+  console.log(`   admin: ${adminCount}, supplier: ${supplierCount}, finance: ${financeCount}`);
 
   if (users.length === 1 && adminCount === 1) {
     console.log("\n   ✓ One admin account — next: run  npx tsx scripts/create-demo-accounts.ts\n");
-  } else if (users.length >= 4 && adminCount >= 1 && clientCount >= 1 && supplierCount >= 1 && financeCount >= 1) {
-    console.log("\n   ✓ Four roles present — you can log in with admin, test@client.com, test@supplier.com, and test@finance.com.\n");
+  } else if (users.length >= 3 && adminCount >= 1 && supplierCount >= 1 && financeCount >= 1) {
+    console.log("\n   ✓ Three roles present — you can log in with gkv.admin@admin.com, test@supplier.com, and test@finance.com.\n");
   } else {
     console.log("");
   }

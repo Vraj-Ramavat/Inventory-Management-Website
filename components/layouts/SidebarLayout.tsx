@@ -43,7 +43,7 @@ const SIDEBAR_NAV_ITEMS: {
   { path: "/orders", label: "Orders", icon: ShoppingCart },
   { path: "/invoices", label: "Invoices", icon: FileText },
   { path: "/categories", label: "Categories", icon: Tag },
-  { path: "/suppliers", label: "Sites", icon: Users },
+  { path: "/sites", label: "Sites", icon: Users },
   { path: "/warehouses", label: "Warehouses", icon: Warehouse },
   { path: "/business-insights", label: "Business Insights", icon: TrendingUp },
   { path: "/admin", label: "Admin", icon: Settings },
@@ -64,7 +64,7 @@ export interface SidebarLayoutProps {
 
 export default function SidebarLayout({
   children,
-  sidebarTitle = "Stock Inventory",
+  sidebarTitle = "GKV Inventory",
 }: SidebarLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();

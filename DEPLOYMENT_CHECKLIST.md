@@ -3,14 +3,14 @@
 Use this checklist when preparing the app for live company use. Follow the steps in order unless a step explicitly says it depends on another.
 
 ## 1. Pre-Deployment Decisions
-- [ ] Confirm the app is ready for production, not just demo use.
-- [ ] Confirm the existing company website will stay in place and only a redirect button will be added.
-- [ ] Decide whether to do a fresh production setup or migrate existing data.
-- [ ] Decide the production hosting platform for the Next.js app.
-- [ ] Decide the exact company website page where the new button will be placed.
-- [ ] Decide the button label text and final redirect URL to this app.
-- [ ] Decide the production database provider.
-- [ ] Decide who will own production support after launch.
+- [x] Confirm the app is ready for production, not just demo use.
+- [x] Confirm the final production domain/URL for this standalone website. (gkvinventory.com)
+- [x] Decide whether to do a fresh production setup or migrate existing data. (Fresh start)
+- [x] Use Vercel for the Next.js app hosting.
+- [ ] Set up DNS records to point your domain to the Vercel deployment.
+- [x] Use a managed PostgreSQL provider for production database hosting. (Vercel Postgres)
+- [x] Decide who will own production support after launch. (yourself)
+- [ ] Plan announcement/communication for launching this new website.
 
 ## 2. Production Database Setup
 - [ ] Create a managed PostgreSQL database for production.
@@ -18,25 +18,25 @@ Use this checklist when preparing the app for live company use. Follow the steps
 - [ ] Keep production and staging databases separate from local development.
 - [ ] Export or back up any important local data before changing database systems.
 - [ ] Confirm the production database connection string is available and saved securely.
+- [ ] Copy the production PostgreSQL connection string into Vercel as `DATABASE_URL`.
+- [ ] Keep the local `.env.local` SQLite value only for development until the app is fully migrated.
 
 ## 3. Prisma and Schema Preparation
 - [ ] Review `prisma/schema.prisma` for any fields required by auth or production flows.
-- [ ] Add any missing fields required by the current codebase before deployment.
-- [ ] Change the Prisma datasource to PostgreSQL for production.
+- [ ] Change the Prisma datasource from SQLite to PostgreSQL.
+- [ ] Update the datasource block to use the production `DATABASE_URL`.
+- [ ] Keep the model definitions unchanged unless production testing reveals a missing field.
 - [ ] Run Prisma client generation locally after schema changes.
-- [ ] If using migrations, create them from the final schema state.
-- [ ] If starting fresh and no data needs preserving, a schema push can be used once, but migrations are preferred for production.
+- [ ] Create a Prisma migration from the final PostgreSQL schema.
+- [ ] Apply the migration locally first, then on staging, then on production.
+- [ ] Do not rely on `prisma db push` for the live production database unless this is a one-time fresh start.
 
 ## 4. Environment Variables
-- [ ] Create a production `DATABASE_URL`.
-- [ ] Create a strong production `JWT_SECRET`.
-- [ ] Set `NEXT_PUBLIC_API_URL` to the live domain.
-- [ ] Add production values for Google OAuth if used.
-- [ ] Add production values for Stripe if used.
-- [ ] Add production values for Shippo if used.
-- [ ] Add production values for ImageKit if used.
-- [ ] Add production values for Brevo or email service if used.
-- [ ] Add production values for Sentry or monitoring if used.
+- [ ] In Vercel Project Settings, add `DATABASE_URL` with the production PostgreSQL connection string.
+- [ ] In Vercel Project Settings, add `JWT_SECRET` with a long random production secret.
+- [ ] In Vercel Project Settings, add `NEXT_PUBLIC_API_URL` with the final live app URL.
+- [ ] If used, add `NEXT_PUBLIC_APP_URL` with the final live app URL.
+- [ ] If used, add Google OAuth, Stripe, Shippo, ImageKit, Brevo, and Sentry production values.
 - [ ] Verify that no development-only secrets are reused in production.
 
 ## 5. Staging Deployment
@@ -53,14 +53,22 @@ Use this checklist when preparing the app for live company use. Follow the steps
 - [ ] Confirm product usage flows work correctly.
 - [ ] Confirm invoices, orders, and reports render correctly.
 - [ ] Confirm file uploads, email flows, and payments work if enabled.
+- [ ] Confirm staging uses the same Vercel project settings pattern as production except for staging-specific env vars and database.
 
 ## 6. Production Deployment
 - [ ] Merge only approved code into the main branch.
 - [ ] Deploy the main branch to production hosting.
 - [ ] Apply database migrations to the production database.
-- [ ] Add/publish the redirect button on the live company website with the production app URL.
-- [ ] Confirm the company website button redirects correctly over HTTPS.
-- [ ] Confirm the live app loads over HTTPS.
+- [ ] In Vercel, set the project to the `main` branch for production deployments.
+- [ ] In Vercel, keep the Framework Preset as `Next.js`.
+- [ ] In Vercel, use the default Root Directory unless the repository is moved into a subfolder.
+- [ ] In Vercel, set the Build Command to `npm run build`.
+- [ ] In Vercel, set the Install Command to `npm install`.
+- [ ] In Vercel, leave the Output Directory as Vercel's default for Next.js.
+- [ ] In Vercel, set the Node.js runtime to a current LTS version that matches the project, preferably Node 20.x.
+- [ ] Configure your domain/subdomain DNS to point to Vercel.
+- [ ] Enable HTTPS/SSL in Vercel for your custom domain.
+- [ ] Confirm the live app loads over HTTPS at your production domain.
 - [ ] Confirm all major routes respond as expected.
 - [ ] Confirm admin login works.
 - [ ] Confirm site manager login works.
@@ -69,7 +77,8 @@ Use this checklist when preparing the app for live company use. Follow the steps
 - [ ] Confirm the finance portal shows correct totals and activity.
 
 ## 7. Go-Live Smoke Tests
-- [ ] Click the new button on the live company website and confirm it opens this app correctly.
+- [ ] Access the website at your production domain and confirm it loads correctly.
+- [ ] Verify HTTPS is working and no security warnings appear.
 - [ ] Log in as admin and open the admin home/dashboard.
 - [ ] Log in as site manager and open the site portal.
 - [ ] Log in as finance and open the finance portal.
@@ -79,6 +88,7 @@ Use this checklist when preparing the app for live company use. Follow the steps
 - [ ] Open adjustment pages and confirm stock adjustments appear.
 - [ ] Open invoice and order pages and confirm data loads.
 - [ ] Verify all summary cards still show correct values.
+- [ ] Confirm all auth redirects point to the correct production domain.
 
 ## 8. Data and Backup Safety
 - [ ] Enable automated database backups.
@@ -117,13 +127,38 @@ Use this checklist when preparing the app for live company use. Follow the steps
 - [ ] Create follow-up fixes only after validating real usage behavior.
 
 ## Recommended Default Deployment Path
-- [ ] Keep the existing company website and add a single redirect button to this app.
-- [ ] Move from SQLite to PostgreSQL.
+- [ ] Deploy this as your primary standalone website to your own domain.
+- [ ] Move from SQLite to PostgreSQL before production.
 - [ ] Use Prisma migrations for production.
 - [ ] Deploy the Next.js app to Vercel.
 - [ ] Use staging before production.
 - [ ] Run role-based smoke tests before go-live.
 - [ ] Enable backups and monitoring immediately.
+- [ ] Plan user onboarding and communication for launch.
+
+## Vercel Setup Checklist
+- [ ] Import the Git repository into the Vercel project.
+- [ ] Confirm the Framework Preset is `Next.js`.
+- [ ] Confirm the Root Directory is the repository root.
+- [ ] Confirm the Build Command is `npm run build`.
+- [ ] Confirm the Install Command is `npm install`.
+- [ ] Confirm the Output Directory is left at the default Next.js value.
+- [ ] Add `DATABASE_URL` to Production and Preview environments.
+- [ ] Add `JWT_SECRET` to Production and Preview environments.
+- [ ] Add `NEXT_PUBLIC_API_URL` to Production and Preview environments.
+- [ ] Add `NEXT_PUBLIC_APP_URL` if the app uses it for redirects or metadata.
+- [ ] Add any optional feature env vars only for the features the company will actually use.
+- [ ] Deploy a Preview build first and confirm it passes.
+- [ ] Promote the working deployment to Production.
+
+## Prisma/PostgreSQL Setup Checklist
+- [ ] Update `prisma/schema.prisma` datasource provider from `sqlite` to `postgresql`.
+- [ ] Change the datasource URL to `env("DATABASE_URL")`.
+- [ ] Run `npx prisma generate` locally after the schema change.
+- [ ] Create a migration with `npx prisma migrate dev --name init-postgres` or an equivalent final migration name.
+- [ ] Test the migration against a staging PostgreSQL database.
+- [ ] Confirm the app boots against PostgreSQL without Prisma errors.
+- [ ] Only after staging is clean, apply the migration to production.
 
 ## Notes
 - [ ] Use this checklist as the source of truth whenever deployment work is resumed.

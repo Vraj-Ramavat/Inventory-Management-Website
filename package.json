@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbo",
+    "dev:webpack": "next dev",
+    "dev:turbopack": "next dev --turbo",
     "postinstall": "npx prisma generate",
     "build": "npx prisma generate && next build",
     "start": "next start",

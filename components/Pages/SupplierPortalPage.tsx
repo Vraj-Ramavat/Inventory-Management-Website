@@ -32,6 +32,7 @@ import { PageContentWrapper } from "@/components/shared";
 import { StatisticsCard } from "@/components/home/StatisticsCard";
 import { StatisticsCardSkeleton } from "@/components/home/StatisticsCardSkeleton";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "lib/currency";
 
 export default function SupplierPortalPage() {
   const [mounted, setMounted] = useState(false);
@@ -150,10 +151,7 @@ export default function SupplierPortalPage() {
                 },
                 {
                   label: "Product value",
-                  value: `$${(dashboard.productValue ?? 0).toLocaleString(
-                    undefined,
-                    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
-                  )}`,
+                  value: formatCurrency(dashboard.productValue ?? 0),
                 },
               ]}
             />
@@ -214,63 +212,43 @@ export default function SupplierPortalPage() {
             />
             <StatisticsCard
               title="Total Revenue"
-              value={`$${(dashboard.totalRevenue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+              value={formatCurrency(dashboard.totalRevenue ?? 0)}
               description="Revenue from your products (excl. cancelled)"
               icon={DollarSign}
               variant="violet"
               badges={[
                 {
                   label: "Paid",
-                  value: `$${(
-                    dashboard.revenueBreakdown?.paid ?? dashboard.paidRevenue
-                  ).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`,
+                  value: formatCurrency(
+                    dashboard.revenueBreakdown?.paid ?? dashboard.paidRevenue,
+                  ),
                 },
                 {
                   label: "Due",
-                  value: `$${(
-                    dashboard.revenueBreakdown?.due ?? 0
-                  ).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`,
+                  value: formatCurrency(dashboard.revenueBreakdown?.due ?? 0),
                 },
                 {
                   label: "Refund",
-                  value: `$${(
-                    dashboard.revenueBreakdown?.refund ?? 0
-                  ).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`,
+                  value: formatCurrency(dashboard.revenueBreakdown?.refund ?? 0),
                 },
                 {
                   label: "Pending",
-                  value: `$${(
-                    dashboard.revenueBreakdown?.pending ??
-                    dashboard.unpaidRevenue
-                  ).toLocaleString(undefined, {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2,
-                  })}`,
+                  value: formatCurrency(
+                    dashboard.revenueBreakdown?.pending ?? dashboard.unpaidRevenue,
+                  ),
                 },
                 ...(dashboard.totalOrders > 0
                   ? [
                       {
                         label: "Avg/Order",
-                        value: `$${(
+                        value: formatCurrency(
                           dashboard.totalRevenue /
-                          Math.max(
-                            1,
-                            dashboard.totalOrders -
-                              (dashboard.orderStatusCounts?.cancelled ?? 0),
-                          )
-                        ).toLocaleString(undefined, {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}`,
+                            Math.max(
+                              1,
+                              dashboard.totalOrders -
+                                (dashboard.orderStatusCounts?.cancelled ?? 0),
+                            ),
+                        ),
                       },
                     ]
                   : []),

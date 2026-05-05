@@ -20,8 +20,7 @@ import { StatisticsCardSkeleton } from "@/components/home/StatisticsCardSkeleton
 import { Package, DollarSign, Truck, FolderTree } from "lucide-react";
 import { Supplier } from "@/types";
 
-const formatCurrency = (value: number) =>
-  `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+import { formatCurrency } from "lib/currency";
 
 /**
  * Dynamic import for SiteTable to enable code splitting

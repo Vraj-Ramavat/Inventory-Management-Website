@@ -17,8 +17,6 @@ const ROLE_OPTIONS = [
   { id: "admin", name: "Admin" },
   { id: "supplier", name: "Site Manager" },
   { id: "finance", name: "Accountant / Finance" },
-  { id: "client", name: "Client" },
-  { id: "retailer", name: "Retailer" },
 ];
 
 interface UserManagementFiltersProps {

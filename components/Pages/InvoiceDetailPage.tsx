@@ -38,6 +38,7 @@ import { formatDistanceToNow } from "date-fns";
 import type { InvoiceStatus } from "@/types";
 import type { Invoice } from "@/types";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "lib/currency";
 import InvoiceDialog from "@/components/invoices/InvoiceDialog";
 import { AlertDialogWrapper } from "@/components/dialogs";
 import { PaymentDialog } from "@/components/payments";
@@ -538,12 +539,11 @@ export default function InvoiceDetailPage({
                       : "text-emerald-600 dark:text-emerald-400",
                 )}
               >
-                ${invoice.amountDue.toFixed(2)}
+                {formatCurrency(invoice.amountDue)}
               </div>
               {invoice.amountPaid > 0 && (
                 <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
-                  Paid: ${invoice.amountPaid.toFixed(2)} / $
-                  {invoice.total.toFixed(2)}
+                  Paid: {formatCurrency(invoice.amountPaid)} / {formatCurrency(invoice.total)}
                 </p>
               )}
             </GlassCard>

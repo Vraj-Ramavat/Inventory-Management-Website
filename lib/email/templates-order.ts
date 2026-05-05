@@ -15,6 +15,8 @@ import type {
   OrderStatusUpdateData,
 } from "./types";
 
+import { formatCurrency } from "lib/currency";
+
 /**
  * Generate unique subject with timestamp and random number to avoid spam
  *
@@ -33,9 +35,6 @@ function generateUniqueSubject(baseSubject: string): string {
  * @param amount - Amount to format
  * @returns string - Formatted currency string
  */
-function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
-}
 
 /**
  * Generate order confirmation email

@@ -92,6 +92,7 @@ export interface CreateProductInput {
   categoryId: string;
   supplierId: string;
   userId: string;
+  warehouseId?: string; // Optional warehouse selection
   imageUrl?: string;
   imageFileId?: string;
   expirationDate?: string; // ISO date string
@@ -111,6 +112,7 @@ export interface UpdateProductInput {
   status?: ProductStatus;
   categoryId?: string;
   supplierId?: string;
+  warehouseId?: string; // Optional warehouse selection
   imageUrl?: string;
   imageFileId?: string;
   expirationDate?: string | null; // ISO date string or null to clear

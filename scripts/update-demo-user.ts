@@ -1,26 +1,23 @@
 /**
  * Update Demo User Script
  *
- * Updates the single demo account to the chosen identity: admin, retailer, client, supplier, or finance.
+ * Updates the single demo account to the chosen identity: admin, supplier, or finance.
  * Use on VPS or locally to switch the demo account without creating separate users.
+ * Each role can have its own password configured below.
  *
  * One-time migration: Run with --to admin (or no args) to migrate your existing
- * test@user.com in the DB to test@admin.com (full privileges). After that, the
- * main demo account is test@admin.com; use --to client, --to retailer, --to supplier, or --to finance to switch.
+ * test@user.com in the DB to gkv.admin@admin.com (full privileges). After that, the
+ * main demo account is gkv.admin@admin.com; use --to supplier or --to finance to switch.
  *
  * Usage:
  *   npx tsx scripts/update-demo-user.ts --to admin   (or no args; default = admin)
- *   npx tsx scripts/update-demo-user.ts --to retailer
- *   npx tsx scripts/update-demo-user.ts --to client
  *   npx tsx scripts/update-demo-user.ts --to supplier
  *   npx tsx scripts/update-demo-user.ts --to finance
  *
  * Options:
- *   --to admin    → email: test@admin.com, name: "Test Admin", role: "admin", password: 12345678 (default)
- *   --to retailer → email: test@retailer.com, name: "Test Retailer", role: "retailer", password: 12345678
- *   --to client   → email: test@client.com, name: "Client/Customer", role: "client", password: 12345678
- *   --to supplier → email: test@supplier.com, name: "Test Supplier", role: "supplier", password: 12345678 (links first Supplier to this user)
- *   --to finance  → email: test@finance.com, name: "Finance Department", role: "finance", password: 12345678
+ *   --to admin    → email: gkv.admin@admin.com, name: "Test Admin", role: "admin", password: gkvadmin12345678 (default)
+ *   --to supplier → email: gkc.site@site.com, name: "Site Manager", role: "supplier", password: gkvsite@12345678 (links first Supplier to this user)
+ *   --to finance  → email: test@finance.com, name: "Finance Department", role: "finance", password: finance12345678
  */
 
 import { PrismaClient } from "@prisma/client";
@@ -31,38 +28,30 @@ const prisma = new PrismaClient();
 const DEMO_EMAILS = [
   "test@user.com",
   "test@admin.com",
-  "test@retailer.com",
-  "test@client.com",
-  "test@supplier.com",
+  "gkv.admin@admin.com",
+  "gkc.site@site.com",
   "test@finance.com",
 ] as const;
-const PASSWORD_PLAIN = "12345678";
 
+// Configure individual passwords for each role
 const TARGETS = {
   admin: {
-    email: "test@admin.com",
+    email: "gkv.admin@admin.com",
     name: "Test Admin",
     role: "admin",
-  },
-  retailer: {
-    email: "test@retailer.com",
-    name: "Test Retailer",
-    role: "retailer",
-  },
-  client: {
-    email: "test@client.com",
-    name: "Client/Customer",
-    role: "client",
+    password: "gkvadmin12345678",
   },
   supplier: {
-    email: "test@supplier.com",
-    name: "Test Supplier",
+    email: "gkc.site@site.com",
+    name: "Site Manager",
     role: "supplier",
+    password: "gkvsite@12345678",
   },
   finance: {
     email: "test@finance.com",
     name: "Finance Department",
     role: "finance",
+    password: "finance12345678",
   },
 } as const;
 
@@ -74,8 +63,6 @@ function parseArgs(): TargetKey {
     const value = withEquals.slice("--to=".length);
     if (
       value === "admin" ||
-      value === "retailer" ||
-      value === "client" ||
       value === "supplier" ||
       value === "finance"
     )
@@ -86,8 +73,6 @@ function parseArgs(): TargetKey {
     const next = process.argv[idx + 1];
     if (
       next === "admin" ||
-      next === "retailer" ||
-      next === "client" ||
       next === "supplier" ||
       next === "finance"
     )
@@ -96,8 +81,6 @@ function parseArgs(): TargetKey {
   const first = process.argv[2];
   if (
     first === "admin" ||
-    first === "retailer" ||
-    first === "client" ||
     first === "supplier" ||
     first === "finance"
   )
@@ -113,7 +96,7 @@ async function main() {
   console.log(`   Email: ${target.email}`);
   console.log(`   Name: ${target.name}`);
   console.log(`   Role: ${target.role}`);
-  console.log(`   Password: ${PASSWORD_PLAIN}\n`);
+  console.log(`   Password: ${target.password}\n`);
 
   const existing = await prisma.user.findFirst({
     where: { email: { in: [...DEMO_EMAILS] } },
@@ -127,7 +110,7 @@ async function main() {
     process.exit(1);
   }
 
-  const hashedPassword = await bcrypt.hash(PASSWORD_PLAIN, 10);
+  const hashedPassword = await bcrypt.hash(target.password, 10);
 
   await prisma.user.update({
     where: { id: existing.id },

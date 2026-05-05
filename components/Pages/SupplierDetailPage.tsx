@@ -38,6 +38,7 @@ import { useBackWithRefresh } from "@/hooks/use-back-with-refresh";
 import { useAuth } from "@/contexts";
 import Navbar from "@/components/layouts/Navbar";
 import { PageContentWrapper } from "@/components/shared";
+import { formatCurrency } from "lib/currency";
 import { formatDistanceToNow } from "date-fns";
 import SupplierDialog from "@/components/supplier/SupplierDialog";
 import { AlertDialogWrapper } from "@/components/dialogs";
@@ -655,8 +656,7 @@ export default function SupplierDetailPage({
                           SKU: {product.sku}
                         </p>
                         <p className="text-sm text-gray-600 dark:text-white/60">
-                          Stock: {product.quantity} • $
-                          {(product.price ?? 0).toFixed(2)}
+                          Stock: {product.quantity} • {formatCurrency(product.price ?? 0)}
                         </p>
                       </div>
                     </Link>
@@ -702,7 +702,7 @@ export default function SupplierDetailPage({
                           Product: {order.productName} (SKU: {order.productSku})
                         </p>
                         <p className="text-sm text-gray-600 dark:text-white/60">
-                          Quantity: {order.quantity} × ${order.price.toFixed(2)}{" "}
+                          Quantity: {order.quantity} × {formatCurrency(order.price)}{" "}
                           • Date:{" "}
                           {new Date(order.orderDate).toLocaleDateString()}
                         </p>
@@ -714,14 +714,14 @@ export default function SupplierDetailPage({
                           order.proportionalAmount !== order.subtotal ? (
                             <>
                               <span className="text-gray-500 dark:text-white/50 line-through mr-2">
-                                ${order.subtotal.toFixed(2)}
+                                {formatCurrency(order.subtotal)}
                               </span>
                               <span className="text-rose-600 dark:text-rose-400">
-                                ${order.proportionalAmount.toFixed(2)}
+                                {formatCurrency(order.proportionalAmount)}
                               </span>
                             </>
                           ) : (
-                            `$${order.subtotal.toFixed(2)}`
+                            formatCurrency(order.subtotal)
                           )}
                         </p>
                         <Badge

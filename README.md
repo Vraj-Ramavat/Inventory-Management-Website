@@ -60,10 +60,9 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000) to see the result.
 
 ### 4. Demo Credentials
-- **Admin:** `test@admin.com` / `12345678`
-- **Supplier:** `test@supplier.com` / `12345678`
-- **Finance:** `test@finance.com` / `12345678`
-- **Client:** `test@client.com` / `12345678`
+- **Admin:** `gkv.admin@admin.com` / `gkvadmin12345678`
+- **Site Manager:** `gkc.site@site.com` / `gkvsite@12345678`
+- **Finance:** `test@finance.com` / `finance12345678`
 
 You can also use the login dropdown in the UI to quickly switch between these roles.
 

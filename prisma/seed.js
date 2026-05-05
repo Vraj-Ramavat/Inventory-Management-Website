@@ -3,35 +3,42 @@ const bcrypt = require("bcryptjs");
 
 const prisma = new PrismaClient();
 
+// Configure separate passwords for each demo user here
+const DEMO_USER_PASSWORDS = {
+  admin: "gkvadmin12345678",
+  supplier: "gkvsite@12345678",
+  finance: "finance12345678",
+};
+
 async function main() {
-  const password = await bcrypt.hash("12345678", 10);
+  // Hash each password separately
+  const adminPassword = await bcrypt.hash(DEMO_USER_PASSWORDS.admin, 10);
+  const supplierPassword = await bcrypt.hash(DEMO_USER_PASSWORDS.supplier, 10);
+  const financePassword = await bcrypt.hash(DEMO_USER_PASSWORDS.finance, 10);
 
   // 1. Create Users for each role
   const admin = await prisma.user.upsert({
-    where: { email: "test@admin.com" },
-    update: { password },
-    create: { email: "test@admin.com", name: "System Admin", password, role: "admin" },
+    where: { email: "gkv.admin@admin.com" },
+    update: { password: adminPassword },
+    create: { email: "gkv.admin@admin.com", name: "System Admin", password: adminPassword, role: "admin" },
   });
 
   const supplierUser = await prisma.user.upsert({
-    where: { email: "test@supplier.com" },
-    update: { password },
-    create: { email: "test@supplier.com", name: "Global Tech Supplier", password, role: "supplier" },
+    where: { email: "gkc.site@site.com" },
+    update: { password: supplierPassword },
+    create: { email: "gkc.site@site.com", name: "Site Manager", password: supplierPassword, role: "supplier" },
   });
 
   await prisma.user.upsert({
     where: { email: "test@finance.com" },
-    update: { password },
-    create: { email: "test@finance.com", name: "Finance Department", password, role: "finance" },
+    update: { password: financePassword },
+    create: { email: "test@finance.com", name: "Finance Department", password: financePassword, role: "finance" },
   });
 
-  const clientUser = await prisma.user.upsert({
-    where: { email: "test@client.com" },
-    update: { password },
-    create: { email: "test@client.com", name: "Major Retailer Corp", password, role: "client" },
-  });
-
-  console.log("✅ Users created: test@admin.com, test@supplier.com, test@client.com, test@finance.com (Pass: 12345678)");
+  console.log("✅ Users created with individual passwords:");
+  console.log(`   - gkv.admin@admin.com (Pass: ${DEMO_USER_PASSWORDS.admin})`);
+  console.log(`   - gkc.site@site.com (Pass: ${DEMO_USER_PASSWORDS.supplier})`);
+  console.log(`   - test@finance.com (Pass: ${DEMO_USER_PASSWORDS.finance})`);
 
   // 2. Create Supplier Profile
   const supplier = await prisma.supplier.upsert({
@@ -87,61 +94,6 @@ async function main() {
   });
 
   console.log("✅ Inventory seeded");
-
-  // 6. Create an Order for the Client
-  const order = await prisma.order.create({
-    data: {
-      orderNumber: "ORD-DEMO-001",
-      userId: admin.id,
-      clientId: clientUser.id,
-      status: "confirmed",
-      paymentStatus: "paid",
-      subtotal: 500.0,
-      total: 535.0,
-      tax: 35.0,
-      items: {
-        create: [
-          {
-            productId: p1.id,
-            productName: p1.name,
-            sku: p1.sku,
-            quantity: 2,
-            price: 250.0,
-            subtotal: 500.0,
-          }
-        ]
-      }
-    }
-  });
-
-  // 7. Create an Invoice
-  await prisma.invoice.create({
-    data: {
-      invoiceNumber: "INV-DEMO-001",
-      orderId: order.id,
-      userId: admin.id,
-      clientId: clientUser.id,
-      status: "paid",
-      subtotal: 500.0,
-      total: 535.0,
-      tax: 35.0,
-      amountPaid: 535.0,
-      amountDue: 0,
-      dueDate: new Date(),
-      issuedAt: new Date(),
-    }
-  });
-
-  // 8. Create a Notification
-  await prisma.notification.create({
-    data: {
-      userId: admin.id,
-      type: "low_stock",
-      title: "Stock Alert",
-      message: "Heavy Duty Steel Beam is running low (10 left)",
-      read: false,
-    }
-  });
 
   console.log("✅ Orders, Invoices, and Notifications seeded");
 }

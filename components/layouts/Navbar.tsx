@@ -19,7 +19,6 @@ import {
   FileCode,
   Activity,
 } from "lucide-react";
-import { AiFillProduct } from "react-icons/ai";
 
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
@@ -187,7 +186,7 @@ export default function Navbar({ children }: NavbarProps) {
   const adminNavItems: NavItem[] = [
     { label: "Dashboard", path: "/", hasDropdown: false },
     { label: "Products", path: "/products", hasDropdown: false },
-    { label: "Sites", path: "/suppliers", hasDropdown: false },
+    { label: "Sites", path: "/sites", hasDropdown: false },
     {
       label: "Site Manager Reviews",
       path: "/admin/site-manager-reviews",
@@ -217,7 +216,6 @@ export default function Navbar({ children }: NavbarProps) {
   const { data: adminCounts } = useAdminCounts({ enabled: role === "admin" });
   const hasUnreadSiteManagerReviews =
     role === "admin" && (adminCounts?.siteManagerReviewsPending ?? 0) > 0;
-  const showSupportAndApiLinks = role !== "supplier";
   const navItems: NavItem[] =
     role === "supplier"
       ? supplierNavItems
@@ -266,10 +264,17 @@ export default function Navbar({ children }: NavbarProps) {
               }
             }}
           >
-            <AiFillProduct className="text-2xl text-rose-600 dark:text-rose-400 transition-transform group-hover:scale-110 drop-" />
+            <Image 
+              src="/gkv-logo.png" 
+              alt="GKV Logo" 
+              width={40} 
+              height={40}
+              className="transition-transform group-hover:scale-110"
+              priority
+            />
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-white lg:text-xl transition-all duration-300 ease-in-out cursor-pointer">
-            Stock Inventory
+            GKV Inventory
           </h1>
         </div>
 
@@ -394,51 +399,6 @@ export default function Navbar({ children }: NavbarProps) {
                     </p>
                   </div>
                 </DropdownMenuLabel>
-                {showSupportAndApiLinks ? (
-                  <>
-                    <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
-                    <DropdownMenuItem
-                      onClick={() => {
-                        router.push("/support-tickets");
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={DROPDOWN_ITEM_CLASS}
-                    >
-                      <MessageSquare className="mr-2 h-4 w-4" />
-                      <span>Support Tickets</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        router.push("/settings/email-preferences");
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={DROPDOWN_ITEM_CLASS}
-                    >
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Email Preferences</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        router.push("/api-docs");
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={DROPDOWN_ITEM_CLASS}
-                    >
-                      <FileCode className="mr-2 h-4 w-4" />
-                      <span>API Documentation</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => {
-                        router.push("/api-status");
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={DROPDOWN_ITEM_CLASS}
-                    >
-                      <Activity className="mr-2 h-4 w-4" />
-                      <span>API Status</span>
-                    </DropdownMenuItem>
-                  </>
-                ) : null}
                 <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
                 <DropdownMenuItem
                   onClick={handleLogout}
@@ -568,64 +528,6 @@ export default function Navbar({ children }: NavbarProps) {
             </nav>
 
             <Separator className="bg-gray-300/50 dark:bg-white/10" />
-
-            {showSupportAndApiLinks ? (
-              <>
-                {/* Support Tickets */}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-gray-700 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:backdrop-blur-sm transition-all duration-300 ease-in-out px-3 py-3.5 h-auto min-h-[44px]"
-                  onClick={() => {
-                    router.push("/support-tickets");
-                    setIsMobileMenuOpen(false);
-                  }}
-                >
-                  <MessageSquare className="mr-2 h-4 w-4" />
-                  Support Tickets
-                </Button>
-
-                {/* Email Preferences */}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-gray-700 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:backdrop-blur-sm transition-all duration-300 ease-in-out px-3 py-3.5 h-auto min-h-[44px]"
-                  onClick={() => {
-                    router.push("/settings/email-preferences");
-                    setIsMobileMenuOpen(false);
-                  }}
-                >
-                  <Settings className="mr-2 h-4 w-4" />
-                  Email Preferences
-                </Button>
-
-                {/* API Documentation */}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-gray-700 dark:text-white/80 hover:backdrop-grey-100 dark:hover:backdrop-white/10 transition-all duration-200 ease-in-out px-3 py-3 h-auto min-h-[44px]"
-                  onClick={() => {
-                    router.push("/api-docs");
-                    setIsMobileMenuOpen(false);
-                  }}
-                >
-                  <FileCode className="mr-2 h-4 w-4" />
-                  API Documentation
-                </Button>
-
-                {/* API Status */}
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start text-gray-700 dark:text-muted-foreground hover:text-gray-900 dark:hover:text-foreground hover:backdrop-blur-sm transition-all duration-300 ease-in-out px-3 py-3.5 h-auto min-h-[44px]"
-                  onClick={() => {
-                    router.push("/api-status");
-                    setIsMobileMenuOpen(false);
-                  }}
-                >
-                  <Activity className="mr-2 h-4 w-4" />
-                  API Status
-                </Button>
-
-                <Separator className="bg-gray-300/50 dark:bg-white/10" />
-              </>
-            ) : null}
 
             {/* Logout */}
             <Button

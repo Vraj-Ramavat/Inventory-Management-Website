@@ -33,6 +33,7 @@ import { formatDistanceToNow } from "date-fns";
 import type { OrderStatus, PaymentStatus } from "@/types";
 import type { Order } from "@/types";
 import { cn } from "@/lib/utils";
+import { formatCurrency } from "lib/currency";
 import OrderDialog from "@/components/orders/OrderDialog";
 import { AlertDialogWrapper } from "@/components/dialogs";
 import { PaymentDialog } from "@/components/payments";
@@ -576,12 +577,12 @@ export default function OrderDetailPage() {
                       </p>
                     )}
                     <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                      Quantity: {item.quantity} × ${item.price.toFixed(2)}
+                      Quantity: {item.quantity} × {formatCurrency(item.price)}
                     </p>
                   </div>
                   <div className="text-left sm:text-right mt-2 sm:mt-0 flex flex-col items-end gap-2">
                     <p className="font-semibold text-sky-600 dark:text-sky-400 text-lg">
-                      ${item.subtotal.toFixed(2)}
+                      {formatCurrency(item.subtotal)}
                     </p>
                     {order.paymentStatus === "paid" && (
                       <ProductReviewsSection
@@ -859,7 +860,7 @@ export default function OrderDetailPage() {
                       Subtotal:
                     </span>
                     <span className="font-medium text-gray-900 dark:text-white">
-                      ${order.subtotal.toFixed(2)}
+                      {formatCurrency(order.subtotal)}
                     </span>
                   </div>
                   {order.tax && order.tax > 0 && (
@@ -868,7 +869,7 @@ export default function OrderDetailPage() {
                         Tax:
                       </span>
                       <span className="font-medium text-gray-900 dark:text-white">
-                        ${order.tax.toFixed(2)}
+                        {formatCurrency(order.tax)}
                       </span>
                     </div>
                   )}
@@ -878,7 +879,7 @@ export default function OrderDetailPage() {
                         Shipping:
                       </span>
                       <span className="font-medium text-gray-900 dark:text-white">
-                        ${order.shipping.toFixed(2)}
+                        {formatCurrency(order.shipping)}
                       </span>
                     </div>
                   )}
@@ -888,7 +889,7 @@ export default function OrderDetailPage() {
                         Discount:
                       </span>
                       <span className="font-medium text-rose-600 dark:text-rose-400">
-                        -${order.discount.toFixed(2)}
+                        -{formatCurrency(order.discount)}
                       </span>
                     </div>
                   )}
@@ -898,7 +899,7 @@ export default function OrderDetailPage() {
                       Total:
                     </span>
                     <span className="text-emerald-600 dark:text-emerald-400">
-                      ${order.total.toFixed(2)}
+                      {formatCurrency(order.total)}
                     </span>
                   </div>
                 </div>
