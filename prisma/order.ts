@@ -7,7 +7,7 @@ import { prisma } from "@/prisma/client";
 import { createStripeRefund } from "@/lib/stripe";
 import type { Prisma } from "@prisma/client";
 import type { CreateOrderInput, UpdateOrderInput } from "@/types/order";
-import { invalidateAllServerCaches } from "@/lib/cache";
+import { invalidateAllServerCaches, invalidateCache, cacheKeys } from "@/lib/cache";
 
 /**
  * Generate unique order number
@@ -57,7 +57,7 @@ export async function createOrder(data: CreateOrderInput, userId: string) {
 
   // Calculate totals
   let subtotal = 0;
-  const orderItemsData = [];
+  const orderItemsData: Prisma.OrderItemUncheckedCreateWithoutOrderInput[] = [];
 
   // Fetch products and calculate line items
   const productsToReserve: { id: string; qty: number }[] = [];
@@ -479,8 +479,8 @@ export async function updateOrder(
   const updateData: {
     status?: string;
     paymentStatus?: string;
-    shippingAddress?: Prisma.InputJsonValue;
-    billingAddress?: Prisma.InputJsonValue;
+    shippingAddress?: string;
+    billingAddress?: string;
     trackingNumber?: string;
     trackingUrl?: string;
     estimatedDelivery?: Date;

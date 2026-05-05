@@ -15,7 +15,7 @@ export type WarehouseForPage = {
   userId: string;
   createdAt: string;
   updatedAt: string | null;
-  createdBy: string;
+  createdBy: string | null;
   updatedBy: string | null;
 };
 

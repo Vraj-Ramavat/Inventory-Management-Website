@@ -46,7 +46,7 @@ export default function ProductUsedDialog() {
   );
 
   useEffect(() => {
-    if (!productId && products.length > 0) {
+    if (!productId && products.length > 0 && products[0]) {
       setProductId(products[0].id);
     }
   }, [productId, products]);
@@ -55,8 +55,9 @@ export default function ProductUsedDialog() {
     if (!open) {
       setNote("");
       setUsedQuantity("1");
-      if (products.length > 0) {
-        setProductId((current) => current || products[0].id);
+      const firstProduct = products[0];
+      if (products.length > 0 && firstProduct) {
+        setProductId((current) => current || firstProduct.id);
       }
     }
   }, [open, products]);

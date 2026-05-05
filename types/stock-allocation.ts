@@ -23,7 +23,7 @@ export interface StockAllocation {
   product?: {
     id: string;
     name: string;
-    sku: string;
+    sku: string | null;
   };
   warehouse?: {
     id: string;
@@ -49,7 +49,7 @@ export interface StockTransfer {
   product?: {
     id: string;
     name: string;
-    sku: string;
+    sku: string | null;
   };
   fromWarehouse?: {
     id: string;

@@ -40,6 +40,7 @@ export async function getAssignedSupplierIdForSiteManager(userId: string): Promi
 export async function setAssignedSupplierIdForSiteManager(
   userId: string,
   supplierId: string | null,
+  _actorUserId?: string,
 ) {
   const prefs = await getUserPrefs(userId);
 

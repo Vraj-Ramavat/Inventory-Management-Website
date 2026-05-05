@@ -20,7 +20,7 @@ import type { StockAllocation, WarehouseStockSummary } from "@/types";
 
 function transform(
   r: Awaited<ReturnType<typeof getStockAllocations>>[number],
-  productMap: Map<string, { name: string; sku: string }>,
+  productMap: Map<string, { name: string; sku: string | null }>,
   warehouseMap: Map<string, string>,
 ): StockAllocation {
   return {

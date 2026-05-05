@@ -1,6 +1,18 @@
 # OdooXIndus Deployment Checklist
 
-Use this checklist when preparing the app for live company use. Follow the steps in order unless a step explicitly says it depends on another.
+Use this checklist when preparing the app for live company use. Follow the steps in order unless a step explicitly says it depends on another.Running TypeScript  .Failed to compile.
+
+./prisma/system-config.ts:13:17
+Type error: Property 'systemConfig' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
+
+  11 |  */
+  12 | export async function getAllSystemConfigs() {
+> 13 |   return prisma.systemConfig.findMany({
+     |                 ^
+  14 |     orderBy: [{ category: "asc" }, { key: "asc" }],
+  15 |   });
+  16 | }
+Next.js build worker exited with code: 1 and signal: null
 
 ## 1. Pre-Deployment Decisions
 - [x] Confirm the app is ready for production, not just demo use.

@@ -11,12 +11,12 @@ import { prisma } from "@/prisma/client";
 export type ProductForHome = {
   id: string;
   name: string;
-  sku: string;
+  sku: string | null;
   price: number;
   quantity: number;
   status: string;
   categoryId: string;
-  supplierId: string;
+  supplierId: string | null;
   category: string;
   supplier: string;
   userId: string;

@@ -2,7 +2,7 @@
  * Invite and onboarding types
  */
 
-export type InviteRole = "admin" | "supplier";
+export type InviteRole = "admin" | "supplier" | "finance";
 
 export type InviteStatus = "pending" | "accepted" | "revoked" | "expired";
 

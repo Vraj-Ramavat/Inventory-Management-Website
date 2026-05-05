@@ -371,8 +371,8 @@ export default function BusinessInsightPage({
     filteredProducts.forEach((product) => {
       const supplier = product.supplier
         ? (product.supplier as string).trim()
-        : product.warehouseSummary && product.warehouseSummary.length
-        ? product.warehouseSummary.join(", ")
+        : (product as any).warehouseSummary && (product as any).warehouseSummary.length
+        ? (product as any).warehouseSummary.join(", ")
         : "Unknown";
       const current = supplierMap.get(supplier) || {
         count: 0,

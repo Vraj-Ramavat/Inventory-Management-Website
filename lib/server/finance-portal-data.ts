@@ -156,13 +156,13 @@ export async function getFinancePortalData(): Promise<FinancePortalData> {
 
   const stats = {
     totalEvents: financeLogs.length,
-    adminEvents: financeLogs.filter((log) => log.actorRole === "admin").length,
-    siteManagerEvents: financeLogs.filter((log) => log.actorRole === "supplier").length,
+    adminEvents: financeLogs.filter((log) => log?.actorRole === "admin").length,
+    siteManagerEvents: financeLogs.filter((log) => log?.actorRole === "supplier").length,
     usedProductAdjustments,
     usedProductsValue,
     unusedProductsValue,
-    invoiceEvents: financeLogs.filter((log) => log.entityType === "invoice").length,
-    orderEvents: financeLogs.filter((log) => log.entityType === "order").length,
+    invoiceEvents: financeLogs.filter((log) => log?.entityType === "invoice").length,
+    orderEvents: financeLogs.filter((log) => log?.entityType === "order").length,
   };
 
   const siteUnusedValueMap = new Map<string, number>();

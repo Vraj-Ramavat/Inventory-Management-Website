@@ -214,6 +214,13 @@ export async function completeStockTransfer(id: string, userId: string) {
     throw new Error("Transfer is not pending");
   }
 
+  if (!transfer.fromWarehouseId || !transfer.toWarehouseId) {
+    throw new Error("Transfer is missing warehouse information");
+  }
+
+  const sourceWarehouseId = transfer.fromWarehouseId;
+  const destinationWarehouseId = transfer.toWarehouseId;
+
   // Wrap all stock allocation updates and transfer status in a single transaction
   return prisma.$transaction(async (tx) => {
     // Deduct from source warehouse
@@ -221,7 +228,7 @@ export async function completeStockTransfer(id: string, userId: string) {
       where: {
         productId_warehouseId: {
           productId: transfer.productId,
-          warehouseId: transfer.fromWarehouseId,
+          warehouseId: sourceWarehouseId,
         },
       },
       data: {
@@ -235,7 +242,7 @@ export async function completeStockTransfer(id: string, userId: string) {
       where: {
         productId_warehouseId: {
           productId: transfer.productId,
-          warehouseId: transfer.toWarehouseId,
+          warehouseId: destinationWarehouseId,
         },
       },
     });
@@ -252,7 +259,7 @@ export async function completeStockTransfer(id: string, userId: string) {
       await tx.stockAllocation.create({
         data: {
           productId: transfer.productId,
-          warehouseId: transfer.toWarehouseId,
+          warehouseId: destinationWarehouseId,
           quantity: transfer.quantity,
           userId,
           createdAt: new Date(),

@@ -253,10 +253,10 @@ export function createProductColumns(
             }
 
             // If this product has warehouse allocations, show warehouse names instead
-            if (product.warehouseSummary && product.warehouseSummary.length > 0) {
+            if ((product as any).warehouseSummary && (product as any).warehouseSummary.length > 0) {
               return (
                 <span className="font-semibold text-gray-700 dark:text-white">
-                  {product.warehouseSummary.join(", ")}
+                  {(product as any).warehouseSummary.join(", ")}
                 </span>
               );
             }

@@ -14,6 +14,7 @@ model User {
   name             String
   password         String
   role             String?        @default("user")
+  sessionVersion   Int            @default(0)
   otp              String?
   otpExpires       DateTime?
   emailPreferences String?        
@@ -344,4 +345,18 @@ model AuditLog {
   ipAddress  String?
   userAgent  String?
   createdAt  DateTime @default(now())
+}
+
+model SystemConfig {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  value       String
+  type        String    @default("string")
+  label       String
+  description String?
+  category    String    @default("general")
+  isPublic    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  updatedBy   String?
 }

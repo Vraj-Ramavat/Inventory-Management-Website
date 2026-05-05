@@ -87,7 +87,7 @@ export interface SupplierPortalDashboard {
   lowStockProducts: Array<{
     id: string;
     name: string;
-    sku: string;
+    sku: string | null;
     quantity: number;
     status: string;
   }>;
@@ -191,7 +191,7 @@ export interface ClientCatalogOverview {
   products: Array<{
     id: string;
     name: string;
-    sku: string;
+    sku: string | null;
     categoryId: string;
     categoryName: string;
     supplierId: string;

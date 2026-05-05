@@ -272,7 +272,7 @@ export async function POST(request: NextRequest) {
           }
 
           // Check if SKU already exists
-          const existingProduct = await prisma.product.findUnique({
+          const existingProduct = await prisma.product.findFirst({
             where: { sku: String(rowData.sku) },
           });
 
@@ -334,7 +334,7 @@ export async function POST(request: NextRequest) {
           {
             name: product.name,
             quantity: Number(product.quantity),
-            sku: product.sku,
+            sku: product.sku ?? undefined,
           },
           undefined,
           undefined,

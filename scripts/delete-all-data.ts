@@ -62,24 +62,6 @@ async function main() {
   const warehouse = await prisma.warehouse.deleteMany({});
   console.log(`   Warehouse: ${warehouse.count}`);
 
-  const session = await prisma.session.deleteMany({});
-  console.log(`   Session: ${session.count}`);
-
-  const permission = await prisma.permission.deleteMany({});
-  console.log(`   Permission: ${permission.count}`);
-
-  const stockAlert = await prisma.stockAlert.deleteMany({});
-  console.log(`   StockAlert: ${stockAlert.count}`);
-
-  const userAction = await prisma.userAction.deleteMany({});
-  console.log(`   UserAction: ${userAction.count}`);
-
-  const verificationToken = await prisma.verificationToken.deleteMany({});
-  console.log(`   VerificationToken: ${verificationToken.count}`);
-
-  const department = await prisma.department.deleteMany({});
-  console.log(`   Department: ${department.count}`);
-
   const systemConfig = await prisma.systemConfig.deleteMany({});
   console.log(`   SystemConfig: ${systemConfig.count}`);
 

@@ -3,6 +3,9 @@ import {
   getProductsForUser,
   getCategoriesForUser,
   getSuppliersForUser,
+  type ProductForHome,
+  type CategoryForHome,
+  type SupplierForHome,
 } from "@/lib/server/home-data";
 import { getSession } from "@/lib/auth-server";
 
@@ -16,9 +19,9 @@ export default async function HomeRoute() {
   const user = await getSession();
   
   // Try to fetch data if user is authenticated
-  let products = [];
-  let categories = [];
-  let suppliers = [];
+  let products: ProductForHome[] = [];
+  let categories: CategoryForHome[] = [];
+  let suppliers: (SupplierForHome & { isGlobalDemo?: boolean })[] = [];
 
   if (user && user.role !== "supplier") {
     try {

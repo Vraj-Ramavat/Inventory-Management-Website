@@ -303,7 +303,7 @@ export async function generateForecastingSummary(
     const forecast = generateProductForecast(
       product.id,
       product.name,
-      product.sku,
+      product.sku ?? "",
       Number(product.quantity),
       Number(product.reservedQuantity ?? 0),
       dailySales,
@@ -314,7 +314,7 @@ export async function generateForecastingSummary(
     const productAnomalies = detectAnomalies(
       product.id,
       product.name,
-      product.sku,
+      product.sku ?? "",
       dailySales,
     );
     anomalies.push(...productAnomalies);

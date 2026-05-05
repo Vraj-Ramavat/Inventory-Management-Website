@@ -44,9 +44,7 @@ export async function createImportHistory(
       totalRows: data.totalRows,
       successRows: data.successRows,
       failedRows: data.failedRows,
-      errors: data.errors
-        ? (JSON.parse(JSON.stringify(data.errors)) as Prisma.InputJsonValue)
-        : null,
+      errors: data.errors ? JSON.stringify(data.errors) : null,
       status: data.status || "processing",
     },
   });
@@ -77,9 +75,7 @@ export async function updateImportHistory(
     data: {
       successRows: data.successRows,
       failedRows: data.failedRows,
-      errors: data.errors
-        ? (JSON.parse(JSON.stringify(data.errors)) as Prisma.InputJsonValue)
-        : undefined,
+      errors: data.errors ? JSON.stringify(data.errors) : undefined,
       status: data.status,
       completedAt:
         data.status === "completed" || data.status === "failed"

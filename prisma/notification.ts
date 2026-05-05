@@ -28,9 +28,7 @@ export async function createNotification(
       title: data.title,
       message: data.message,
       link: data.link || null,
-      metadata: data.metadata
-        ? (JSON.parse(JSON.stringify(data.metadata)) as Prisma.InputJsonValue)
-        : null,
+      metadata: data.metadata ? JSON.stringify(data.metadata) : null,
       read: false,
       createdAt: new Date(),
       readAt: null,

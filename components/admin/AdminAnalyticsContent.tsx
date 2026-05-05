@@ -70,6 +70,7 @@ export default function AdminAnalyticsContent({
   const { isCheckingAuth, user } = useAuth();
   const dashboardQuery = useDashboard();
   const stats = dashboardQuery.data ?? initialStats ?? null;
+  const statsNonNull = stats ?? ({} as DashboardStats);
 
   useLayoutEffect(() => {
     if (initialStats != null && user?.id) {
@@ -507,7 +508,7 @@ export default function AdminAnalyticsContent({
         )}
 
         {/* Invoice Analytics section */}
-        {false && stats && stats.invoiceAnalytics && (
+        {false && statsNonNull.invoiceAnalytics && (
           <div className="space-y-4">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white flex items-center gap-2">
               <FileText className="h-5 w-5 text-amber-600" />
@@ -519,91 +520,91 @@ export default function AdminAnalyticsContent({
               <StatisticsCard
                 title="Avg Invoice Value"
                 value={formatCurrency(
-                  stats.invoiceAnalytics
+                  statsNonNull.invoiceAnalytics
                     .averageInvoiceValueExcludingCancelled ??
-                    stats.invoiceAnalytics.averageInvoiceValue,
+                    statsNonNull.invoiceAnalytics.averageInvoiceValue ?? 0,
                 )}
                 description="Per invoice (excl. cancelled)"
                 icon={DollarSign}
                 variant="amber"
                 badges={[
-                  { label: "Invoices", value: stats.counts?.invoices },
+                  { label: "Invoices", value: statsNonNull.counts?.invoices },
                   {
                     label: "Excl. cancelled",
                     value:
-                      stats.counts?.invoices -
-                      (stats.invoiceAnalytics.statusDistribution.cancelled ??
+                      statsNonNull.counts?.invoices -
+                      (statsNonNull.invoiceAnalytics.statusDistribution.cancelled ??
                         0),
                   },
                   {
                     label: "Cancelled",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.cancelled ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.cancelled ?? 0,
                   },
                   {
                     label: "Total (excl.)",
                     value: formatCurrency(
-                      stats.invoiceAnalytics.totalExcludingCancelled ?? 0,
+                      statsNonNull.invoiceAnalytics.totalExcludingCancelled ?? 0,
                     ),
                   },
                 ]}
               />
               <StatisticsCard
                 title="Paid Revenue"
-                value={formatCurrency(stats.invoiceAnalytics.paidRevenue)}
+                value={formatCurrency(statsNonNull.invoiceAnalytics.paidRevenue ?? 0)}
                 description="Collected"
                 icon={DollarSign}
                 variant="emerald"
                 badges={[
                   {
                     label: "Paid",
-                    value: stats.invoiceAnalytics.statusDistribution.paid ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.paid ?? 0,
                   },
                   {
                     label: "Draft",
-                    value: stats.invoiceAnalytics.statusDistribution.draft ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.draft ?? 0,
                   },
                   {
                     label: "Sent",
-                    value: stats.invoiceAnalytics.statusDistribution.sent ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.sent ?? 0,
                   },
                   {
                     label: "Cancelled",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.cancelled ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.cancelled ?? 0,
                   },
                 ]}
               />
               <StatisticsCard
                 title="Outstanding"
-                value={formatCurrency(stats.invoiceAnalytics.outstandingAmount)}
+                value={formatCurrency(statsNonNull.invoiceAnalytics.outstandingAmount ?? 0)}
                 description="Awaiting payment"
                 icon={FileText}
                 variant="sky"
                 badges={[
                   {
                     label: "Draft",
-                    value: stats.invoiceAnalytics.statusDistribution.draft ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.draft ?? 0,
                   },
                   {
                     label: "Sent",
-                    value: stats.invoiceAnalytics.statusDistribution.sent ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.sent ?? 0,
                   },
                   {
                     label: "Overdue",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.overdue ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.overdue ?? 0,
                   },
                   {
                     label: "Cancelled",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.cancelled ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.cancelled ?? 0,
                   },
                 ]}
               />
               <StatisticsCard
                 title="Overdue"
-                value={formatCurrency(stats.invoiceAnalytics.overdueAmount)}
+                value={formatCurrency(statsNonNull.invoiceAnalytics.overdueAmount ?? 0)}
                 description="Past due date"
                 icon={FileText}
                 variant="rose"
@@ -611,20 +612,20 @@ export default function AdminAnalyticsContent({
                   {
                     label: "Overdue",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.overdue ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.overdue ?? 0,
                   },
                   {
                     label: "Amount",
-                    value: formatCurrency(stats.invoiceAnalytics.overdueAmount),
+                    value: formatCurrency(statsNonNull.invoiceAnalytics.overdueAmount ?? 0),
                   },
                   {
                     label: "Paid",
-                    value: stats.invoiceAnalytics.statusDistribution.paid ?? 0,
+                    value: statsNonNull.invoiceAnalytics.statusDistribution.paid ?? 0,
                   },
                   {
                     label: "Cancelled",
                     value:
-                      stats.invoiceAnalytics.statusDistribution.cancelled ?? 0,
+                      statsNonNull.invoiceAnalytics.statusDistribution.cancelled ?? 0,
                   },
                 ]}
               />
@@ -642,28 +643,28 @@ export default function AdminAnalyticsContent({
                   data={[
                     {
                       status: "Draft",
-                      count: stats.invoiceAnalytics.statusDistribution.draft,
+                      count: statsNonNull.invoiceAnalytics.statusDistribution.draft,
                       fill: "hsl(220, 9%, 46%)",
                     },
                     {
                       status: "Sent",
-                      count: stats.invoiceAnalytics.statusDistribution.sent,
+                      count: statsNonNull.invoiceAnalytics.statusDistribution.sent,
                       fill: "hsl(217, 91%, 60%)",
                     },
                     {
                       status: "Paid",
-                      count: stats.invoiceAnalytics.statusDistribution.paid,
+                      count: statsNonNull.invoiceAnalytics.statusDistribution.paid,
                       fill: "hsl(142, 71%, 45%)",
                     },
                     {
                       status: "Overdue",
-                      count: stats.invoiceAnalytics.statusDistribution.overdue,
+                      count: statsNonNull.invoiceAnalytics.statusDistribution.overdue,
                       fill: "hsl(0, 84%, 60%)",
                     },
                     {
                       status: "Cancelled",
                       count:
-                        stats.invoiceAnalytics.statusDistribution.cancelled,
+                        statsNonNull.invoiceAnalytics.statusDistribution.cancelled,
                       fill: "hsl(0, 0%, 45%)",
                     },
                   ]}

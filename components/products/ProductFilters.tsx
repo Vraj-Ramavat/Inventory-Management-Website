@@ -129,7 +129,7 @@ export default function FiltersAndActions({
         Quantity: product.quantity,
         Status: product.status,
         Category: product.category || "Unknown",
-        Site: product.supplier || (product.warehouseSummary ? product.warehouseSummary.join(", ") : "Unknown"),
+        Site: product.supplier || ((product as any).warehouseSummary ? (product as any).warehouseSummary.join(", ") : "Unknown"),
         "Created Date": new Date(product.createdAt).toLocaleDateString(),
       }));
 
@@ -189,7 +189,7 @@ export default function FiltersAndActions({
         "Used Valuation": salesStats[product.id]?.usedProductsValuation ?? 0,
         Status: product.status,
         Category: product.category || "Unknown",
-        Site: product.supplier || (product.warehouseSummary ? product.warehouseSummary.join(", ") : "Unknown"),
+        Site: product.supplier || ((product as any).warehouseSummary ? (product as any).warehouseSummary.join(", ") : "Unknown"),
         "Created Date": new Date(product.createdAt).toLocaleDateString(),
       }));
 

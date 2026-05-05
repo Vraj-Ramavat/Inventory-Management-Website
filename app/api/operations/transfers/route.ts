@@ -333,7 +333,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      sourceWarehouse = warehouseMap.get(fromWarehouseId);
+      sourceWarehouse = warehouseMap.get(fromWarehouseId) ?? null;
       if (!sourceWarehouse) {
         return NextResponse.json(
           { error: "Invalid source warehouse" },
@@ -432,6 +432,13 @@ export async function POST(request: NextRequest) {
         });
       } else {
         // Original warehouse-based allocation logic
+        if (!fromWarehouseId || !toWarehouseId) {
+          throw new Error("Source and destination warehouses are required");
+        }
+
+        const sourceWarehouseId = fromWarehouseId;
+        const destinationWarehouseId = toWarehouseId;
+
         const currentAllocations = await tx.stockAllocation.findMany({
           where: { productId, userId: session.id },
         });
@@ -452,7 +459,7 @@ export async function POST(request: NextRequest) {
 
         // 1. Decrease from source
         const sourceAllocation = await tx.stockAllocation.findFirst({
-          where: { productId, warehouseId: fromWarehouseId }
+          where: { productId, warehouseId: sourceWarehouseId }
         });
 
         const sourceAvailable = sourceAllocation
@@ -471,7 +478,7 @@ export async function POST(request: NextRequest) {
           await tx.stockAllocation.create({
             data: {
               productId,
-              warehouseId: fromWarehouseId,
+              warehouseId: sourceWarehouseId,
               quantity: requiredTopUp,
               reservedQuantity: 0,
               userId: session.id,
@@ -485,7 +492,7 @@ export async function POST(request: NextRequest) {
         }
 
         const updatedSourceAllocation = await tx.stockAllocation.findFirst({
-          where: { productId, warehouseId: fromWarehouseId },
+          where: { productId, warehouseId: sourceWarehouseId },
         });
 
         if (!updatedSourceAllocation) {
@@ -499,7 +506,7 @@ export async function POST(request: NextRequest) {
 
         // 2. Increase in destination
         const destAllocation = await tx.stockAllocation.findFirst({
-          where: { productId, warehouseId: toWarehouseId }
+          where: { productId, warehouseId: destinationWarehouseId }
         });
 
         if (destAllocation) {
@@ -511,7 +518,7 @@ export async function POST(request: NextRequest) {
           await tx.stockAllocation.create({
             data: {
               productId,
-              warehouseId: toWarehouseId,
+              warehouseId: destinationWarehouseId,
               quantity: quantity,
               userId: session.id
             }
@@ -521,8 +528,8 @@ export async function POST(request: NextRequest) {
         await tx.stockTransfer.create({
           data: {
             productId,
-            fromWarehouseId,
-            toWarehouseId,
+            fromWarehouseId: sourceWarehouseId,
+            toWarehouseId: destinationWarehouseId,
             quantity: quantity,
             status: "completed",
             notes: transferNotes,
@@ -649,8 +656,12 @@ export async function GET(request: NextRequest) {
     const siteMap = new Map(sites.map((s) => [s.id, s]));
 
     const enrichedTransfers = transfers.map((transfer) => {
-      const fromWarehouse = warehouseMap.get(transfer.fromWarehouseId);
-      const toWarehouse = warehouseMap.get(transfer.toWarehouseId);
+      const fromWarehouse = transfer.fromWarehouseId
+        ? warehouseMap.get(transfer.fromWarehouseId) ?? null
+        : null;
+      const toWarehouse = transfer.toWarehouseId
+        ? warehouseMap.get(transfer.toWarehouseId) ?? null
+        : null;
       const context = parseSiteTransferContext(transfer.notes);
       const sourceSite = context.sourceSiteId
         ? siteMap.get(context.sourceSiteId)

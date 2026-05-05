@@ -78,8 +78,8 @@ async function main() {
 
     // Update stock transfers
     const stockTransfersUpdated = await prisma.stockTransfer.updateMany({
-      where: { createdBy: oldUser.id },
-      data: { createdBy: newUser.id },
+      where: { userId: oldUser.id },
+      data: { userId: newUser.id },
     });
     if (stockTransfersUpdated.count > 0) {
       console.log(`   ✅ Updated ${stockTransfersUpdated.count} stock transfers`);
@@ -88,8 +88,8 @@ async function main() {
 
     // Update stock allocations
     const stockAllocationsUpdated = await prisma.stockAllocation.updateMany({
-      where: { createdBy: oldUser.id },
-      data: { createdBy: newUser.id },
+      where: { userId: oldUser.id },
+      data: { userId: newUser.id },
     });
     if (stockAllocationsUpdated.count > 0) {
       console.log(`   ✅ Updated ${stockAllocationsUpdated.count} stock allocations`);

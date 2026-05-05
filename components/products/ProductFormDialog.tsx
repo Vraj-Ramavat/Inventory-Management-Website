@@ -105,7 +105,7 @@ export default function AddProductDialog({
       const units = PRODUCT_UNITS[productName];
       setAvailableUnits(units);
       // Set the first unit as default
-      methods.setValue("unitOfMeasure", units[0]);
+      methods.setValue("unitOfMeasure", units[0] ?? "pcs");
     } else {
       setAvailableUnits([]);
     }
@@ -177,10 +177,12 @@ export default function AddProductDialog({
         // Create new product using TanStack Query mutation
         await createProductMutation.mutateAsync({
           name: data.productName,
+          sku: data.productName,
           price: price,
           quantity: quantity,
           status,
-          supplierId: selectedSupplier || undefined,
+          categoryId: "",
+          supplierId: selectedSupplier ?? "",
           userId: userId,
           warehouseId: selectedWarehouse || undefined,
           imageUrl: data.imageUrl || undefined,
@@ -234,7 +236,7 @@ export default function AddProductDialog({
   return (
     <>
       {children ? (
-        React.cloneElement(children as React.ReactElement, {
+        React.cloneElement(children as React.ReactElement<any>, {
           onClick: () => setOpen(true),
         })
       ) : (

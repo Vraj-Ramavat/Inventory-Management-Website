@@ -12,7 +12,7 @@ function toTitleCase(value: string): string {
   return value
     .split(" ")
     .filter(Boolean)
-    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 }
 
@@ -81,7 +81,7 @@ export async function createAuditLog(data: CreateAuditLogInput) {
       action: data.action,
       entityType: data.entityType,
       entityId: data.entityId,
-      details: data.details as object | undefined,
+      details: data.details ? JSON.stringify(data.details) : null,
       ipAddress: data.ipAddress,
       userAgent: data.userAgent,
       createdAt: new Date(),

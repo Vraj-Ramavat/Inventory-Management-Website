@@ -514,7 +514,7 @@ export async function POST(request: NextRequest) {
       status: product.status,
       categoryId: product.categoryId,
       supplierId: product.supplierId,
-      warehouseId: product.warehouseId,
+      warehouseId: warehouseId ?? null,
       category: category?.name || "Unknown",
       supplier: supplier?.name || "Unknown",
       warehouse: warehouse?.name || "Unknown",
@@ -592,7 +592,7 @@ export async function PUT(request: NextRequest) {
 
     // Check if SKU is being changed and if new SKU already exists
     if (sku && sku !== existingProduct.sku) {
-      const skuExists = await prisma.product.findUnique({
+      const skuExists = await prisma.product.findFirst({
         where: { sku },
       });
 
@@ -645,9 +645,6 @@ export async function PUT(request: NextRequest) {
         ...(status && { status }),
         ...(effectiveCategoryId && { categoryId: effectiveCategoryId }),
         ...(supplierId && { supplierId }),
-        ...(warehouseId !== undefined && {
-          warehouseId: warehouseId === "" ? null : warehouseId,
-        }),
         ...(imageUrl !== undefined && {
           imageUrl: imageUrl === "" ? null : imageUrl,
         }),
@@ -674,7 +671,6 @@ export async function PUT(request: NextRequest) {
     if (status && status !== existingProduct.status) fieldsUpdated.push("Status");
     if (categoryId && categoryId !== existingProduct.categoryId) fieldsUpdated.push("Category");
     if (supplierId && supplierId !== existingProduct.supplierId) fieldsUpdated.push("Supplier");
-    if (warehouseId !== undefined && warehouseId !== existingProduct.warehouseId) fieldsUpdated.push("Warehouse");
     if (imageUrl !== undefined) fieldsUpdated.push("Image");
     if (expirationDate !== undefined) fieldsUpdated.push("Expiration Date");
 
@@ -762,7 +758,7 @@ export async function PUT(request: NextRequest) {
         {
           name: product.name,
           quantity: currentQuantity,
-          sku: product.sku,
+          sku: product.sku ?? undefined,
           category: category?.name,
         },
         previousQuantity, // Pass previous quantity to avoid duplicate alerts
