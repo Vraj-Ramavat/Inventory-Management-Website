@@ -1,18 +1,7 @@
 # OdooXIndus Deployment Checklist
 
-Use this checklist when preparing the app for live company use. Follow the steps in order unless a step explicitly says it depends on another.Running TypeScript  .Failed to compile.
+Use this checklist when preparing the app for live company use. Follow the steps in order unless a step explicitly says it depends on another.
 
-./prisma/system-config.ts:13:17
-Type error: Property 'systemConfig' does not exist on type 'PrismaClient<PrismaClientOptions, never, DefaultArgs>'.
-
-  11 |  */
-  12 | export async function getAllSystemConfigs() {
-> 13 |   return prisma.systemConfig.findMany({
-     |                 ^
-  14 |     orderBy: [{ category: "asc" }, { key: "asc" }],
-  15 |   });
-  16 | }
-Next.js build worker exited with code: 1 and signal: null
 
 ## 1. Pre-Deployment Decisions
 - [x] Confirm the app is ready for production, not just demo use.
@@ -162,6 +151,13 @@ Next.js build worker exited with code: 1 and signal: null
 - [ ] Add any optional feature env vars only for the features the company will actually use.
 - [ ] Deploy a Preview build first and confirm it passes.
 - [ ] Promote the working deployment to Production.
+
+## Go-Live Order
+- [ ] Set `DATABASE_URL`, `JWT_SECRET`, and `NEXT_PUBLIC_API_URL` in Vercel Production.
+- [ ] Verify the production database exists and the Prisma schema has been applied.
+- [ ] Trigger a fresh production deployment from the `main` branch.
+- [ ] Open the deployed site and test login, logout, admin, site manager, and finance flows.
+- [ ] Point the domain DNS to Vercel only after the production build and login flow succeed.
 
 ## Prisma/PostgreSQL Setup Checklist
 - [ ] Update `prisma/schema.prisma` datasource provider from `sqlite` to `postgresql`.
