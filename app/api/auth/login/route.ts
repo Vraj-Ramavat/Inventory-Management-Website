@@ -96,8 +96,26 @@ export async function POST(request: NextRequest) {
             role: demoAccount.role,
             googleId: demoAccount.googleId,
           },
+          select: {
+            id: true,
+            email: true,
+            password: true,
+            name: true,
+            role: true,
+            sessionVersion: true,
+          },
         })
-      : await prisma.user.findFirst({ where: { email } });
+      : await prisma.user.findFirst({
+          where: { email },
+          select: {
+            id: true,
+            email: true,
+            password: true,
+            name: true,
+            role: true,
+            sessionVersion: true,
+          },
+        });
 
     // Find user
     if (!user) {
@@ -132,7 +150,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate token
-    const token = generateToken(user.id);
+    const token = generateToken(user.id, user.sessionVersion ?? 0);
 
     if (!token) {
       return NextResponse.json(
