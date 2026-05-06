@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
 
     const demoAccount = demoAccounts[email];
     const demoPasswordHash = demoAccount
-      ? await bcrypt.hash("12345678", 10)
+      ? await bcrypt.hash("gkvadmin12345678", 10)
       : null;
     let user = demoAccount
       ? await prisma.user.upsert({
