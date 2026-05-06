@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
             googleId: demoAccount.googleId,
           },
         })
-      : await prisma.user.findUnique({ where: { email } });
+      : await prisma.user.findFirst({ where: { email } });
 
     // Find user
     if (!user) {
