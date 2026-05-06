@@ -40,7 +40,6 @@ export async function POST(request: NextRequest) {
 
     const normalizeDemoEmail = (value: string) => {
       const demoAliases: Record<string, string> = {
-        "test@admin": "test@admin.com",
         "test@supplier": "test@supplier.com",
         "test@finance": "test@finance.com",
       };
@@ -60,7 +59,7 @@ export async function POST(request: NextRequest) {
       string,
       { name: string; role: string; googleId: string }
     > = {
-      "test@admin.com": {
+      "gkv.admin@admin.com": {
         name: "System Admin",
         role: "admin",
         googleId: "demo-admin",
