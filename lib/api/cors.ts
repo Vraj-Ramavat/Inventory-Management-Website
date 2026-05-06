@@ -7,9 +7,10 @@
 import type { NextRequest } from "next/server";
 
 /**
- * Production URL
+ * Production URL — prefer env var so custom domains work after purchase.
+ * Set `NEXT_PUBLIC_API_URL` to your production domain (e.g. https://gkvinventory.com)
  */
-const PRODUCTION_URL = "https://stockly-inventory.vercel.app";
+const PRODUCTION_URL = process.env.NEXT_PUBLIC_API_URL || "https://stockly-inventory.vercel.app";
 
 /**
  * Check if an origin is allowed for CORS
