@@ -22,7 +22,10 @@ import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -40,27 +43,51 @@ export default function ProductUsedDialog() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  const orderedProducts = useMemo(() => {
+    return [...products].sort((left, right) => {
+      const leftAvailable = Number(left.quantity ?? 0) > 0 ? 1 : 0;
+      const rightAvailable = Number(right.quantity ?? 0) > 0 ? 1 : 0;
+      if (leftAvailable !== rightAvailable) {
+        return rightAvailable - leftAvailable;
+      }
+      return left.name.localeCompare(right.name);
+    });
+  }, [products]);
+
+  const availableProducts = useMemo(
+    () => orderedProducts.filter((product) => Number(product.quantity ?? 0) > 0),
+    [orderedProducts],
+  );
+
+  const previouslyUsedProducts = useMemo(
+    () => orderedProducts.filter((product) => Number(product.quantity ?? 0) <= 0),
+    [orderedProducts],
+  );
+
   const selectedProduct = useMemo(
-    () => products.find((product) => product.id === productId) ?? null,
-    [products, productId],
+    () => orderedProducts.find((product) => product.id === productId) ?? null,
+    [orderedProducts, productId],
   );
 
   useEffect(() => {
-    if (!productId && products.length > 0 && products[0]) {
-      setProductId(products[0].id);
+    if (!productId) {
+      const fallbackProduct = availableProducts[0] ?? previouslyUsedProducts[0];
+      if (fallbackProduct) {
+        setProductId(fallbackProduct.id);
+      }
     }
-  }, [productId, products]);
+  }, [productId, availableProducts, previouslyUsedProducts]);
 
   useEffect(() => {
     if (!open) {
       setNote("");
       setUsedQuantity("1");
-      const firstProduct = products[0];
-      if (products.length > 0 && firstProduct) {
+      const firstProduct = availableProducts[0] ?? previouslyUsedProducts[0];
+      if (firstProduct) {
         setProductId((current) => current || firstProduct.id);
       }
     }
-  }, [open, products]);
+  }, [open, availableProducts, previouslyUsedProducts]);
 
   const handleSubmit = async () => {
     const quantity = Number(usedQuantity);
@@ -143,14 +170,14 @@ export default function ProductUsedDialog() {
           )}
         >
           <Package2 className="h-4 w-4" />
-          <span className="hidden sm:inline">Add Product Used</span>
+          <span className="hidden sm:inline">Add Product</span>
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Record Product Used</DialogTitle>
+          <DialogTitle>Add Product</DialogTitle>
           <DialogDescription>
-            Log product usage from your assigned site so stock is reduced and tracked automatically.
+            Add products from your assigned site. Available products are shown first, and previously used stock-out products remain selectable until an admin removes them.
           </DialogDescription>
         </DialogHeader>
 
@@ -162,11 +189,33 @@ export default function ProductUsedDialog() {
                 <SelectValue placeholder={isLoading ? "Loading products..." : "Select product"} />
               </SelectTrigger>
               <SelectContent>
-                {products.map((product) => (
-                  <SelectItem key={product.id} value={product.id}>
-                    {product.name} {product.sku ? `(${product.sku})` : ""} - Stock: {product.quantity}
-                  </SelectItem>
-                ))}
+                {availableProducts.length > 0 && (
+                  <SelectGroup>
+                    <SelectLabel>Available on this site</SelectLabel>
+                    {availableProducts.map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name} {product.sku ? `(${product.sku})` : ""} - Stock: {product.quantity}
+                        {product.remark ? ` • ${product.remark === "used" ? "Used" : "New"}` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )}
+
+                {availableProducts.length > 0 && previouslyUsedProducts.length > 0 && (
+                  <SelectSeparator />
+                )}
+
+                {previouslyUsedProducts.length > 0 && (
+                  <SelectGroup>
+                    <SelectLabel>Previously used or stock-out products</SelectLabel>
+                    {previouslyUsedProducts.map((product) => (
+                      <SelectItem key={product.id} value={product.id}>
+                        {product.name} {product.sku ? `(${product.sku})` : ""} - Stock: {product.quantity}
+                        {product.remark ? ` • ${product.remark === "used" ? "Used" : "New"}` : ""}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -188,6 +237,11 @@ export default function ProductUsedDialog() {
             <div className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">Current stock</p>
               <p>{selectedProduct ? selectedProduct.quantity : "No product selected"}</p>
+              {selectedProduct?.remark && (
+                <p>
+                  Remark: {selectedProduct.remark === "used" ? "Used" : "New"}
+                </p>
+              )}
             </div>
           </div>
 

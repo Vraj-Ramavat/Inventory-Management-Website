@@ -11,32 +11,22 @@ import { getAssignedSupplierIdForSiteManager } from "@/lib/server/site-manager-a
 async function getSupplierWarehouseLookup(supplierIds: string[]) {
   if (supplierIds.length === 0) return new Map<string, { warehouseId: string | null; warehouse: { id: string; name: string } | null }>();
 
-  const rows = await prisma.$queryRaw<
-    Array<{
-      supplierId: string;
-      warehouseId: string | null;
-      warehouseRecordId: string | null;
-      warehouseName: string | null;
-    }>
-  >(Prisma.sql`
-    SELECT
-      s.id AS supplierId,
-      s.warehouseId AS warehouseId,
-      w.id AS warehouseRecordId,
-      w.name AS warehouseName
-    FROM Supplier s
-    LEFT JOIN Warehouse w ON w.id = s.warehouseId
-    WHERE s.id IN (${Prisma.join(supplierIds)})
-  `);
+  const rows = await prisma.supplier.findMany({
+    where: { id: { in: supplierIds } },
+    select: {
+      id: true,
+      warehouseId: true,
+      warehouse: {
+        select: { id: true, name: true },
+      },
+    },
+  });
 
   const map = new Map<string, { warehouseId: string | null; warehouse: { id: string; name: string } | null }>();
   rows.forEach((row) => {
-    map.set(row.supplierId, {
+    map.set(row.id, {
       warehouseId: row.warehouseId,
-      warehouse:
-        row.warehouseRecordId && row.warehouseName
-          ? { id: row.warehouseRecordId, name: row.warehouseName }
-          : null,
+      warehouse: row.warehouse,
     });
   });
   return map;

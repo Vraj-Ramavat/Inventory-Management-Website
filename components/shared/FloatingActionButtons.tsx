@@ -87,34 +87,6 @@ export default function FloatingActionButtons({
         </div>
       )}
 
-      {/* Add Product Button - products page only */}
-      {variant === "products" && (
-        <div
-          className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
-          }`}
-        >
-          <AddProductDialog allProducts={allProducts} userId={userId}>
-            <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
-              }`}
-            >
-              <Package className="h-5 w-5 flex-shrink-0" />
-              <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
-                  isAnyHovered
-                    ? "max-w-[120px] opacity-100"
-                    : "max-w-0 opacity-0"
-                }`}
-              >
-                Add Product
-              </span>
-            </Button>
-          </AddProductDialog>
-        </div>
-      )}
-
       {/* Add Category Button - home only */}
       {variant === "home" && (
         <div
