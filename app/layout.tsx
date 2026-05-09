@@ -37,11 +37,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: {
-    default: "Stockly — Warehouse & Stock Inventory Management System",
-    template: "%s | Stockly — Warehouse & Stock Inventory Management System",
+    default: "GKV Inventory — Warehouse & Stock Inventory Management System",
+    template: "%s | GKV Inventory — Warehouse & Stock Inventory Management System",
   },
   description:
-    "Stockly is a full-stack warehouse and stock inventory management system built with Next.js. Manage products, categories, suppliers, orders, invoices, and warehouses. Role-based access for admin, client, and supplier. Analytics dashboard, QR codes, export, and secure JWT authentication. By Arnob Mahmud.",
+    "GKV Inventory is a warehouse and stock inventory management system. Manage products, categories, suppliers, orders, invoices, and warehouses with role-based access and analytics.",
   authors: [
     {
       name: "Arnob Mahmud",
@@ -51,7 +51,7 @@ export const metadata = {
   ],
   creator: "Arnob Mahmud",
   publisher: "Arnob Mahmud",
-  applicationName: "Stockly",
+  applicationName: "GKV Inventory",
   keywords: [
     "stock inventory",
     "inventory management",
@@ -71,9 +71,9 @@ export const metadata = {
     "Arnob Mahmud",
   ],
   icons: {
-    icon: "/favicon.ico",
-    apple: "/favicon.ico",
-    other: [{ rel: "icon", url: "/favicon.ico" }],
+    icon: "/gkv-logo.png",
+    apple: "/gkv-logo.png",
+    other: [{ rel: "icon", url: "/gkv-logo.png" }],
   },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "https://stockly-inventory.vercel.app",
@@ -81,26 +81,26 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "Stockly — Warehouse & Stock Inventory Management System",
+    title: "GKV Inventory — Warehouse & Stock Inventory Management System",
     description:
-      "Efficiently manage products, orders, invoices, and warehouses with Stockly. Secure, responsive, role-based inventory system. By Arnob Mahmud.",
+      "Efficiently manage products, orders, invoices, and warehouses with GKV Inventory.",
     url: "https://stockly-inventory.vercel.app",
-    siteName: "Stockly",
+    siteName: "GKV Inventory",
     images: [
       {
-        url: "/favicon.ico",
-        width: 32,
-        height: 32,
-        alt: "Stockly — Stock Inventory Management",
+        url: "/gkv-logo.png",
+        width: 128,
+        height: 128,
+        alt: "GKV Inventory",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Stockly — Warehouse & Stock Inventory Management System",
+    title: "GKV Inventory — Warehouse & Stock Inventory Management System",
     description:
-      "Efficiently manage products, orders, invoices, and warehouses. Secure, responsive inventory system. By Arnob Mahmud.",
-    images: ["/favicon.ico"],
+      "Efficiently manage products, orders, invoices, and warehouses with GKV Inventory.",
+    images: ["/gkv-logo.png"],
   },
   robots: {
     index: true,
