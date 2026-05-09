@@ -195,7 +195,6 @@ export default function ProductUsedDialog() {
                     {availableProducts.map((product) => (
                       <SelectItem key={product.id} value={product.id}>
                         {product.name} {product.sku ? `(${product.sku})` : ""} - Stock: {product.quantity}
-                        {product.remark ? ` • ${product.remark === "used" ? "Used" : "New"}` : ""}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -211,7 +210,6 @@ export default function ProductUsedDialog() {
                     {previouslyUsedProducts.map((product) => (
                       <SelectItem key={product.id} value={product.id}>
                         {product.name} {product.sku ? `(${product.sku})` : ""} - Stock: {product.quantity}
-                        {product.remark ? ` • ${product.remark === "used" ? "Used" : "New"}` : ""}
                       </SelectItem>
                     ))}
                   </SelectGroup>
@@ -237,11 +235,6 @@ export default function ProductUsedDialog() {
             <div className="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm text-muted-foreground">
               <p className="font-medium text-foreground">Current stock</p>
               <p>{selectedProduct ? selectedProduct.quantity : "No product selected"}</p>
-              {selectedProduct?.remark && (
-                <p>
-                  Remark: {selectedProduct.remark === "used" ? "Used" : "New"}
-                </p>
-              )}
             </div>
           </div>
 
