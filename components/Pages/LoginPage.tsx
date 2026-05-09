@@ -168,8 +168,6 @@ export default function LoginPage() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="guest-user">Admin</SelectItem>
-                        <SelectItem value="guest-supplier">Site manager</SelectItem>
-                        <SelectItem value="guest-finance">Finance</SelectItem>
                         {selectedRole && <SelectItem value="clear">Clear</SelectItem>}
                       </SelectContent>
                     </Select>
