@@ -159,11 +159,13 @@ export default function HomePage({
           <StatisticsSection />
         </div>
 
-        {/* Floating Action Buttons - Always render to prevent blinking */}
-        <FloatingActionButtons
-          allProducts={allProducts}
-          userId={user?.id || ""}
-        />
+        {/* Floating Action Buttons - Hide for admin users */}
+        {user?.role !== "admin" && (
+          <FloatingActionButtons
+            allProducts={allProducts}
+            userId={user?.id || ""}
+          />
+        )}
       </PageContentWrapper>
     </Navbar>
   );
