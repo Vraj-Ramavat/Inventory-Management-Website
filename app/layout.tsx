@@ -36,6 +36,7 @@ const poppins = Poppins({
 export const dynamic = "force-dynamic";
 
 export const metadata = {
+  viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
   title: {
     default: "GKV Inventory — Warehouse & Stock Inventory Management System",
     template: "%s | GKV Inventory — Warehouse & Stock Inventory Management System",
@@ -131,8 +132,8 @@ export default function RootLayout({
               <SuppressApiErrorOverlay />
               <ThemeProvider
                 attribute="class"
-                defaultTheme="system"
-                enableSystem
+                defaultTheme="dark"
+                forcedTheme="dark"
                 disableTransitionOnChange
               >
                 <TooltipProvider delayDuration={200}>

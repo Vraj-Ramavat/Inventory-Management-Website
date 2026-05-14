@@ -10,8 +10,6 @@ import {
   LogOut,
   Menu,
   X,
-  Moon,
-  Sun,
   Settings,
   ChevronDown,
   Bell,
@@ -33,7 +31,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
-import { useTheme } from "next-themes";
 import ScrollControl from "../shared/ScrollControl";
 import Footer from "./Footer";
 import { NotificationBell } from "../shared";
@@ -55,53 +52,6 @@ const DROPDOWN_CONTENT_CLASS =
 /** Plain dropdown item: readable text and subtle hover (no heavy gradients) */
 const DROPDOWN_ITEM_CLASS =
   "w-full justify-start text-gray-700 dark:text-white/90 hover:bg-gray-100 dark:hover:bg-white/10 transition-all duration-200 ease-in-out px-3 py-3 h-auto min-h-[44px] cursor-pointer focus:bg-gray-100 dark:focus:bg-white/10";
-
-/**
- * Theme toggle component (inline ModeToggle)
- */
-function ModeToggle() {
-  const { setTheme } = useTheme();
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Toggle theme"
-          className="h-8 w-8 sm:h-10 sm:w-10 focus-visible:outline-none focus:outline-none focus-visible:ring-0 focus:ring-0"
-        >
-          <Sun className="h-4 w-4 sm:h-[1.2rem] sm:w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-          <Moon className="absolute h-4 w-4 sm:h-[1.2rem] sm:w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-          <span className="sr-only">Toggle theme</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className={`w-48 ${DROPDOWN_CONTENT_CLASS}`}
-      >
-        <DropdownMenuItem
-          onClick={() => setTheme("light")}
-          className={DROPDOWN_ITEM_CLASS}
-        >
-          Light
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme("dark")}
-          className={DROPDOWN_ITEM_CLASS}
-        >
-          Dark
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={() => setTheme("system")}
-          className={DROPDOWN_ITEM_CLASS}
-        >
-          System
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 
 interface NavbarProps {
   children?: ReactNode;
@@ -352,9 +302,6 @@ export default function Navbar({ children }: NavbarProps) {
             <NotificationBell />
           ) : null}
 
-          {/* Mode Toggle */}
-          <ModeToggle />
-
           {/* Avatar Dropdown (Desktop - LG and above) */}
           <div className="hidden lg:block">
             <DropdownMenu>
@@ -442,7 +389,7 @@ export default function Navbar({ children }: NavbarProps) {
           id="mobile-menu-panel"
           role="navigation"
           aria-label="Mobile navigation"
-          className="xl:hidden border-t border-white/10 dark:border-white/10 backdrop-blur-sm max-h-[calc(100vh-3.5rem)] overflow-y-auto"
+          className="xl:hidden border-t border-white/10 dark:border-white/10 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm max-h-[calc(100vh-3.5rem)] overflow-y-auto"
         >
           <div className="mx-auto w-full max-w-9xl px-2 sm:px-4 lg:px-6 sm:py-6 space-y-3">
             {/* User Email with Avatar */}

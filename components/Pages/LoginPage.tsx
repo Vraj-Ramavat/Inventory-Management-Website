@@ -142,21 +142,21 @@ export default function LoginPage() {
               <Image src="/stock_inventory.svg" alt="Illustration" fill className="object-contain" priority />
             </div>
             <div className="relative z-10 max-w-2xl text-center">
-              <div className="rounded-[28px] border bg-white/40 dark:bg-white/5 backdrop-blur-sm p-8 shadow-xl">
-                <h1 className="text-2xl font-semibold mb-4">GKV Inventory Management</h1>
-                <p className="text-muted-foreground">Manage your products, orders, and sites in one place.</p>
+              <div className="rounded-[28px] border bg-white/40 dark:bg-white/5 backdrop-blur-sm p-6 sm:p-8 shadow-xl">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold mb-3 sm:mb-4">GKV Inventory Management</h1>
+                <p className="text-muted-foreground text-sm sm:text-base">Manage your products, orders, and sites in one place.</p>
               </div>
             </div>
           </div>
 
-          <div className="w-full lg:w-1/2 flex items-center justify-center p-6">
-            <div className="w-full max-w-md rounded-[28px] border bg-white/60 dark:bg-white/5 backdrop-blur-sm p-8 shadow-2xl">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold">Welcome Back</h2>
-                <p className="text-muted-foreground">Sign in to your account</p>
+          <div className="w-full lg:w-1/2 flex items-center justify-center p-3 sm:p-6">
+            <div className="w-full max-w-md rounded-[28px] border bg-white/60 dark:bg-white/5 backdrop-blur-sm p-4 sm:p-8 shadow-2xl">
+              <div className="text-center mb-6 sm:mb-8">
+                <h2 className="text-xl sm:text-2xl font-bold">Welcome Back</h2>
+                <p className="text-muted-foreground text-sm sm:text-base">Sign in to your account</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4 mb-6">
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Quick Access</label>
                   {!selectMounted ? (

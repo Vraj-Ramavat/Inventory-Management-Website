@@ -55,7 +55,7 @@ export default function FloatingActionButtons({
 
   return (
     <div
-      className="fixed right-4 top-1/2 -translate-y-1/2 z-50 hidden md:flex flex-col gap-3"
+      className="fixed right-2 bottom-20 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:right-4 z-50 flex flex-col gap-2 sm:gap-3"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -63,20 +63,20 @@ export default function FloatingActionButtons({
       {variant === "home" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <AddProductDialog allProducts={allProducts} userId={userId}>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <Package className="h-5 w-5 flex-shrink-0" />
+              <Package className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -91,20 +91,20 @@ export default function FloatingActionButtons({
       {variant === "home" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <AddCategoryDialog>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <Tag className="h-5 w-5 flex-shrink-0" />
+              <Tag className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -147,20 +147,20 @@ export default function FloatingActionButtons({
       {variant === "home" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <AddSupplierDialog>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <Truck className="h-5 w-5 flex-shrink-0" />
+              <Truck className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -175,20 +175,20 @@ export default function FloatingActionButtons({
       {(variant === "home" || variant === "orders") && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <OrderDialog>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <ShoppingCart className="h-5 w-5 flex-shrink-0" />
+              <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -203,21 +203,21 @@ export default function FloatingActionButtons({
       {variant === "products-client" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <OrderDialog defaultOwnerId={selectedOwnerId || undefined}>
             <Button
               disabled={!selectedOwnerId}
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <ShoppingCart className="h-5 w-5 flex-shrink-0" />
+              <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -232,20 +232,20 @@ export default function FloatingActionButtons({
       {variant === "suppliers" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <AddSupplierDialog>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <Truck className="h-5 w-5 flex-shrink-0" />
+              <Truck className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
-                className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
+                className={`overflow-hidden whitespace-nowrap transition-all duration-300 text-xs sm:text-base ${
                   isAnyHovered
-                    ? "max-w-[120px] opacity-100"
+                    ? "max-w-[100px] opacity-100"
                     : "max-w-0 opacity-0"
                 }`}
               >
@@ -260,16 +260,16 @@ export default function FloatingActionButtons({
       {variant === "warehouses" && (
         <div
           className={`relative flex justify-end transition-all duration-300 ${
-            isAnyHovered ? "w-[160px]" : "w-14"
+            isAnyHovered ? "w-[140px]" : "w-12"
           }`}
         >
           <WarehouseDialog>
             <Button
-              className={`h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
-                isAnyHovered ? "w-auto px-4" : "w-14 px-0"
+              className={`h-12 sm:h-14 rounded-lg bg-primary text-primary-foreground shadow-sm transition-all duration-300 hover:bg-primary/90 flex items-center justify-center gap-2 ${
+                isAnyHovered ? "w-auto px-3 sm:px-4" : "w-12 sm:w-14 px-0"
               }`}
             >
-              <Warehouse className="h-5 w-5 flex-shrink-0" />
+              <Warehouse className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
               <span
                 className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
                   isAnyHovered

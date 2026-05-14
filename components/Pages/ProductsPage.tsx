@@ -9,11 +9,14 @@
 
 import React, { useLayoutEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Package } from "lucide-react";
 import Navbar from "@/components/layouts/Navbar";
 import ProductList from "@/components/products/ProductList";
 import ClientProductList from "@/components/products/ClientProductList";
 import { PageContentWrapper } from "@/components/shared";
 import FloatingActionButtons from "@/components/shared/FloatingActionButtons";
+import AddProductDialog from "@/components/products/ProductFormDialog";
+import { Button } from "@/components/ui/button";
 import { useProducts } from "@/hooks/queries";
 import { useAuth } from "@/contexts";
 import { queryKeys } from "@/lib/react-query";
@@ -40,6 +43,7 @@ export default function ProductsPage({
   const { data: allProducts = [] } = useProducts();
   const { user } = useAuth();
   const role = userRole ?? user?.role ?? "user";
+  const isAdmin = role === "admin";
   const isClient = role === "client" || role === "user";
   const [selectedOwnerId, setSelectedOwnerId] = useState<string>(initialOwnerId);
 
@@ -59,6 +63,15 @@ export default function ProductsPage({
           />
         ) : (
           <ProductList />
+        )}
+        {isAdmin && (
+          <div className="fixed bottom-20 right-2 z-50 md:hidden">
+            <AddProductDialog allProducts={allProducts} userId={user?.id || ""}>
+              <Button className="h-12 w-12 rounded-lg p-0 shadow-sm" aria-label="Add Product">
+                <Package className="h-5 w-5" />
+              </Button>
+            </AddProductDialog>
+          </div>
         )}
         {!isClient && (
           <FloatingActionButtons
