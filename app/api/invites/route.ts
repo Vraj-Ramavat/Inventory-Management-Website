@@ -177,8 +177,16 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validation = createInviteSchema.safeParse(body);
     if (!validation.success) {
+      const passwordIssue = validation.error.errors.find(
+        (error) => error.path[0] === "password",
+      );
       return NextResponse.json(
-        { error: "Invalid request body", details: validation.error.errors },
+        {
+          error: passwordIssue
+            ? "Password is required and must be at least 6 characters"
+            : "Invalid request body",
+          details: validation.error.errors,
+        },
         { status: 400 },
       );
     }

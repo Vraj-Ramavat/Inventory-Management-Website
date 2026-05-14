@@ -194,14 +194,15 @@ export default function CreateInviteDialog({
 
           <div className="space-y-2">
             <Label htmlFor="password" className="text-sm font-medium text-white/80">
-              Password (optional)
+              Password *
             </Label>
             <div className="relative">
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 {...register("password")}
-                placeholder="Leave blank to send invite link"
+                placeholder="Enter temporary password"
+                required
                 autoComplete="new-password"
                 className="h-11 pr-10 dark:border-white/20 bg-white/10 dark:bg-white/5 backdrop-blur-sm text-white placeholder:text-white/40 focus:ring-blue-500/50"
               />
@@ -220,7 +221,7 @@ export default function CreateInviteDialog({
               </Button>
             </div>
             <p className="text-xs text-white/60">
-              Enter a password to create/update this account directly. Leave blank to keep invite-only flow.
+              A password is required to create the account.
             </p>
             {errors.password && (
               <p className="text-sm text-rose-400">{errors.password.message}</p>
