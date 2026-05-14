@@ -90,7 +90,7 @@ export default function AdminAnalyticsContent({
     const c = stats.counts ?? {};
     const parts = [
       `Products: ${c.products ?? 0}. Users: ${c.users ?? 0}. Sites: ${c.suppliers ?? 0}.`,
-      `Orders: ${c.orders ?? 0}. Warehouses: ${c.warehouses ?? 0}.`,
+      `Warehouses: ${c.warehouses ?? 0}.`,
       `Support tickets: ${c.tickets ?? 0}. Product reviews: ${c.reviews ?? 0}.`,
     ];
     const last = stats.trends?.[stats.trends.length - 1];

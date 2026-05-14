@@ -12,7 +12,6 @@ import {
   FolderTree,
   Truck,
   DollarSign,
-  ShoppingCart,
   Warehouse,
 } from "lucide-react";
 import { StatisticsCard } from "./StatisticsCard";
@@ -90,40 +89,7 @@ export function StatisticsSection() {
               },
             ]}
           />
-          <StatisticsCard
-            title="Total Orders"
-            value={stats.counts?.orders}
-            description="Total orders placed (self + client)"
-            icon={ShoppingCart}
-            variant="blue"
-            badges={[
-              {
-                label: "Pending",
-                value: stats.orderAnalytics?.statusDistribution?.pending ?? 0,
-              },
-              {
-                label: "Confirmed",
-                value: stats.orderAnalytics?.statusDistribution?.confirmed ?? 0,
-              },
-              {
-                label: "Shipping",
-                value:
-                  (stats.orderAnalytics?.statusDistribution?.processing ?? 0) +
-                  (stats.orderAnalytics?.statusDistribution?.shipped ?? 0),
-              },
-              { label: "Refund", value: stats.orderAnalytics?.refundedCount ?? 0 },
-              {
-                label: "Cancel",
-                value: stats.orderAnalytics?.statusDistribution?.cancelled ?? 0,
-              },
-              ...(selfOthers
-                ? [
-                    { label: "Self", value: selfOthers.orderSelfCount },
-                    { label: "Others", value: selfOthers.orderOthersCount },
-                  ]
-                : []),
-            ]}
-          />
+
           <StatisticsCard
             title="Total Warehouses"
             value={stats.counts?.warehouses}
