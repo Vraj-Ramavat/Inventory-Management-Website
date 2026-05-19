@@ -157,6 +157,7 @@ export default function LoginPage() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
+                {/* Quick Access selector removed per request. Preserved original block below for reference.
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Quick Access</label>
                   {!selectMounted ? (
@@ -173,6 +174,7 @@ export default function LoginPage() {
                     </Select>
                   )}
                 </div>
+                */}
 
                 <div className="space-y-2">
                   <label htmlFor="email" className="text-sm font-medium">Email</label>
