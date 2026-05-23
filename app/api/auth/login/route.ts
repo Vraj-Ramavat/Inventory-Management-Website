@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
       string,
       { name: string; role: string; googleId: string }
     > = {
-      "gkv.admin@admin.com": {
+      "admin@admin.com": {
         name: "System Admin",
         role: "admin",
         googleId: "demo-admin",
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
 
     const demoAccount = demoAccounts[email];
     const demoPasswordHash = demoAccount
-      ? await bcrypt.hash("gkvadmin12345678", 10)
+      ? await bcrypt.hash("admin12345678", 10)
       : null;
     let user = demoAccount
       ? await prisma.user.upsert({

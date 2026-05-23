@@ -1,10 +1,10 @@
 /**
  * Migrate Admin User Data Script
  *
- * Migrates all data from test@admin.com to gkv.admin@admin.com and deletes the old account.
+ * Migrates all data from test@admin.com to admin@admin.com and deletes the old account.
  * This script:
  *   1. Finds both users
- *   2. Updates all records associated with test@admin.com to use gkv.admin@admin.com's ID
+ *   2. Updates all records associated with test@admin.com to use admin@admin.com's ID
  *   3. Deletes the test@admin.com user account
  *
  * Usage:
@@ -16,7 +16,7 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("\n🔄 Migrating admin user data from test@admin.com to gkv.admin@admin.com\n");
+  console.log("\n🔄 Migrating admin user data from test@admin.com to admin@admin.com\n");
 
   // Find both users
   const oldAdmin = await prisma.user.findUnique({
@@ -25,7 +25,7 @@ async function main() {
   });
 
   const newAdmin = await prisma.user.findUnique({
-    where: { email: "gkv.admin@admin.com" },
+    where: { email: "admin@admin.com" },
     select: { id: true, email: true, name: true },
   });
 
@@ -35,7 +35,7 @@ async function main() {
   }
 
   if (!newAdmin) {
-    console.log("   ❌ gkv.admin@admin.com does not exist. Please create it first.");
+    console.log("   ❌ admin@admin.com does not exist. Please create it first.");
     process.exit(1);
   }
 
@@ -95,7 +95,7 @@ async function main() {
     });
 
     console.log(`\n   ✅ Deleted old admin user: ${deletedUser.email}`);
-    console.log(`\n   ✅ Migration complete! All data from test@admin.com is now associated with gkv.admin@admin.com\n`);
+    console.log(`\n   ✅ Migration complete! All data from test@admin.com is now associated with admin@admin.com\n`);
   } catch (error) {
     console.error("   ❌ Migration failed:", error);
     process.exit(1);

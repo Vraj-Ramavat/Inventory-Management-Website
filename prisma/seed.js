@@ -5,7 +5,7 @@ const prisma = new PrismaClient();
 
 // Configure separate passwords for each demo user here
 const DEMO_USER_PASSWORDS = {
-  admin: "gkvadmin12345678",
+  admin: "admin12345678",
   supplier: "gkvsite@12345678",
   finance: "finance12345678",
 };
@@ -18,9 +18,9 @@ async function main() {
 
   // 1. Create Users for each role
   const admin = await prisma.user.upsert({
-    where: { email: "gkv.admin@admin.com" },
+    where: { email: "admin@admin.com" },
     update: { password: adminPassword },
-    create: { email: "gkv.admin@admin.com", name: "System Admin", password: adminPassword, role: "admin" },
+    create: { email: "admin@admin.com", name: "System Admin", password: adminPassword, role: "admin" },
   });
 
   const supplierUser = await prisma.user.upsert({
@@ -36,7 +36,7 @@ async function main() {
   });
 
   console.log("✅ Users created with individual passwords:");
-  console.log(`   - gkv.admin@admin.com (Pass: ${DEMO_USER_PASSWORDS.admin})`);
+  console.log(`   - admin@admin.com (Pass: ${DEMO_USER_PASSWORDS.admin})`);
   console.log(`   - gkc.site@site.com (Pass: ${DEMO_USER_PASSWORDS.supplier})`);
   console.log(`   - test@finance.com (Pass: ${DEMO_USER_PASSWORDS.finance})`);
 

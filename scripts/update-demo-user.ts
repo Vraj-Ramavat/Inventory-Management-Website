@@ -6,8 +6,8 @@
  * Each role can have its own password configured below.
  *
  * One-time migration: Run with --to admin (or no args) to migrate your existing
- * test@user.com in the DB to gkv.admin@admin.com (full privileges). After that, the
- * main demo account is gkv.admin@admin.com; use --to supplier or --to finance to switch.
+ * test@user.com in the DB to admin@admin.com (full privileges). After that, the
+ * main demo account is admin@admin.com; use --to supplier or --to finance to switch.
  *
  * Usage:
  *   npx tsx scripts/update-demo-user.ts --to admin   (or no args; default = admin)
@@ -15,7 +15,7 @@
  *   npx tsx scripts/update-demo-user.ts --to finance
  *
  * Options:
- *   --to admin    → email: gkv.admin@admin.com, name: "Test Admin", role: "admin", password: gkvadmin12345678 (default)
+ *   --to admin    → email: admin@admin.com, name: "Test Admin", role: "admin", password: admin12345678 (default)
  *   --to supplier → email: gkc.site@site.com, name: "Site Manager", role: "supplier", password: gkvsite@12345678 (links first Supplier to this user)
  *   --to finance  → email: test@finance.com, name: "Finance Department", role: "finance", password: finance12345678
  */
@@ -28,7 +28,7 @@ const prisma = new PrismaClient();
 const DEMO_EMAILS = [
   "test@user.com",
   "test@admin.com",
-  "gkv.admin@admin.com",
+  "admin@admin.com",
   "gkc.site@site.com",
   "test@finance.com",
 ] as const;
@@ -36,10 +36,10 @@ const DEMO_EMAILS = [
 // Configure individual passwords for each role
 const TARGETS = {
   admin: {
-    email: "gkv.admin@admin.com",
+    email: "admin@admin.com",
     name: "Test Admin",
     role: "admin",
-    password: "gkvadmin12345678",
+    password: "admin12345678",
   },
   supplier: {
     email: "gkc.site@site.com",

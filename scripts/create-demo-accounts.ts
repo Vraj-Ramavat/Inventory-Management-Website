@@ -5,7 +5,7 @@
  * Each user can have a separate password configured below.
  *
  * Creates:
- *   - gkv.admin@admin.com    / gkvadmin12345678  / "System Admin"       / role: admin
+ *   - admin@admin.com        / admin12345678      / "System Admin"       / role: admin
  *   - gkc.site@site.com / gkvsite@12345678  / "Site Manager" / role: supplier
  *   - test@finance.com  / finance12345678  / "Finance Department" / role: finance
  *
@@ -24,10 +24,10 @@ const prisma = new PrismaClient();
 // Configure separate passwords for each demo user here
 const DEMO_USERS = [
   {
-    email: "gkv.admin@admin.com",
+    email: "admin@admin.com",
     name: "System Admin",
     role: "admin",
-    password: "gkvadmin12345678",
+    password: "admin12345678",
     googleId: "demo-admin",
   },
   {
@@ -113,7 +113,7 @@ async function main() {
   }
 
   console.log("\n📝 Demo Account Credentials:");
-  console.log(`   • gkv.admin@admin.com / gkvadmin12345678`);
+  console.log(`   • admin@admin.com / admin12345678`);
   console.log(`   • gkc.site@site.com / gkvsite@12345678`);
   console.log(`   • test@finance.com / finance12345678`);
   console.log("   Use the login dropdown to sign in with any account.\n");

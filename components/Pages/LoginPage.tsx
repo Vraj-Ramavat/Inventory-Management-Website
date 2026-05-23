@@ -1,21 +1,14 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/contexts";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
-import { Shield, Loader2, Store, ShoppingBag } from "lucide-react";
+import { Shield, Loader2 } from "lucide-react";
 
 /**
  * Test account credentials for quick login
@@ -23,8 +16,8 @@ import { Shield, Loader2, Store, ShoppingBag } from "lucide-react";
  */
 const testAccounts = {
   "guest-user": {
-    email: "gkv.admin@admin.com",
-    password: "gkvadmin12345678",
+    email: "admin@admin.com",
+    password: "admin12345678",
   },
   "guest-supplier": {
     email: "gkc.site@site.com",
@@ -37,22 +30,16 @@ const testAccounts = {
 };
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [selectedRole, setSelectedRole] = useState<string>("");
+  const [email, setEmail] = useState(testAccounts["guest-user"].email);
+  const [password, setPassword] = useState(testAccounts["guest-user"].password);
   const [isLoading, setIsLoading] = useState(false);
   const [isNavigatingToHome, setIsNavigatingToHome] = useState(false);
-  const [selectMounted, setSelectMounted] = useState(false);
   const { login, isLoggedIn, user, isCheckingAuth } = useAuth();
   
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const navigatingFromSubmitRef = useRef(false);
-
-  useLayoutEffect(() => {
-    setSelectMounted(true);
-  }, []);
 
   useEffect(() => {
     if (isLoggedIn && !navigatingFromSubmitRef.current && !isCheckingAuth) {
@@ -92,19 +79,9 @@ export default function LoginPage() {
     }
   }, [searchParams, router, toast]);
 
-  const handleRoleSelect = (value: string) => {
-    if (value === "clear") {
-      setSelectedRole("");
-      setEmail("");
-      setPassword("");
-    } else {
-      setSelectedRole(value);
-      const account = testAccounts[value as keyof typeof testAccounts];
-      if (account) {
-        setEmail(account.email);
-        setPassword(account.password);
-      }
-    }
+  const handleAdminQuickAccess = () => {
+    setEmail(testAccounts["guest-user"].email);
+    setPassword(testAccounts["guest-user"].password);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -156,29 +133,20 @@ export default function LoginPage() {
                 <p className="text-muted-foreground text-sm sm:text-base">Sign in to your account</p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
-                {/* Quick Access selector removed per request. Preserved original block below for reference.
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Quick Access</label>
-                  {!selectMounted ? (
-                    <div className="h-11 w-full rounded-md border px-3 py-2 text-sm">Loading...</div>
-                  ) : (
-                    <Select value={selectedRole} onValueChange={handleRoleSelect}>
-                      <SelectTrigger className="w-full bg-white/10">
-                        <SelectValue placeholder="Select demo account" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="guest-user">Admin</SelectItem>
-                        {selectedRole && <SelectItem value="clear">Clear</SelectItem>}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
-                */}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleAdminQuickAccess}
+                className="mb-4 w-full rounded-xl border border-primary/20 bg-primary/10 text-primary hover:bg-primary/15"
+              >
+                <Shield className="mr-2 h-4 w-4" />
+                Admin Quick Access
+              </Button>
 
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 mb-4 sm:mb-6">
                 <div className="space-y-2">
                   <label htmlFor="email" className="text-sm font-medium">Email</label>
-                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" required className="bg-white/10" />
+                  <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@admin.com" required className="bg-white/10" />
                 </div>
 
                 <div className="space-y-2">
@@ -188,7 +156,7 @@ export default function LoginPage() {
                       Forgot password?
                     </Link>
                   </div>
-                  <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="bg-white/10" />
+                  <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="admin12345678" required className="bg-white/10" />
                 </div>
 
                 <Button type="submit" className="w-full rounded-xl" disabled={isLoading || isNavigatingToHome}>

@@ -42,7 +42,7 @@ async function main() {
   if (users.length === 1 && adminCount === 1) {
     console.log("\n   ✓ One admin account — next: run  npx tsx scripts/create-demo-accounts.ts\n");
   } else if (users.length >= 3 && adminCount >= 1 && supplierCount >= 1 && financeCount >= 1) {
-    console.log("\n   ✓ Three roles present — you can log in with gkv.admin@admin.com, test@supplier.com, and test@finance.com.\n");
+    console.log("\n   ✓ Three roles present — you can log in with admin@admin.com, test@supplier.com, and test@finance.com.\n");
   } else {
     console.log("");
   }
