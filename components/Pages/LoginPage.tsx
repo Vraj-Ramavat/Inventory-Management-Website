@@ -120,7 +120,7 @@ export default function LoginPage() {
             </div>
             <div className="relative z-10 max-w-2xl text-center">
               <div className="rounded-[28px] border bg-white/40 dark:bg-white/5 backdrop-blur-sm p-6 sm:p-8 shadow-xl">
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold mb-3 sm:mb-4">GKV Inventory Management</h1>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold mb-3 sm:mb-4">Inventory Management</h1>
                 <p className="text-muted-foreground text-sm sm:text-base">Manage your products, orders, and sites in one place.</p>
               </div>
             </div>

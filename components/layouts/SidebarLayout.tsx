@@ -64,7 +64,7 @@ export interface SidebarLayoutProps {
 
 export default function SidebarLayout({
   children,
-  sidebarTitle = "GKV Inventory",
+  sidebarTitle = "Inventory Management",
 }: SidebarLayoutProps) {
   const pathname = usePathname();
   const router = useRouter();

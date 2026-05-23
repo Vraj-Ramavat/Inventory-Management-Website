@@ -38,11 +38,11 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   viewport: "width=device-width, initial-scale=1, viewport-fit=cover",
   title: {
-    default: "GKV Inventory — Warehouse & Stock Inventory Management System",
-    template: "%s | GKV Inventory — Warehouse & Stock Inventory Management System",
+    default: "Inventory Management",
+    template: "%s | Inventory Management",
   },
   description:
-    "GKV Inventory is a warehouse and stock inventory management system. Manage products, categories, suppliers, orders, invoices, and warehouses with role-based access and analytics.",
+    "Inventory Management is a warehouse and stock inventory management system. Manage products, categories, suppliers, orders, invoices, and warehouses with role-based access and analytics.",
   authors: [
     {
       name: "Arnob Mahmud",
@@ -52,7 +52,7 @@ export const metadata = {
   ],
   creator: "Arnob Mahmud",
   publisher: "Arnob Mahmud",
-  applicationName: "GKV Inventory",
+  applicationName: "Inventory Management",
   keywords: [
     "stock inventory",
     "inventory management",
@@ -72,9 +72,9 @@ export const metadata = {
     "Arnob Mahmud",
   ],
   icons: {
-    icon: "/gkv-logo.png",
-    apple: "/gkv-logo.png",
-    other: [{ rel: "icon", url: "/gkv-logo.png" }],
+    icon: "/inventory-management-logo.svg",
+    apple: "/inventory-management-logo.svg",
+    other: [{ rel: "icon", url: "/inventory-management-logo.svg" }],
   },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL ?? "https://stockly-inventory.vercel.app",
@@ -82,26 +82,26 @@ export const metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    title: "GKV Inventory — Warehouse & Stock Inventory Management System",
+    title: "Inventory Management",
     description:
-      "Efficiently manage products, orders, invoices, and warehouses with GKV Inventory.",
+      "Efficiently manage products, orders, invoices, and warehouses with Inventory Management.",
     url: "https://stockly-inventory.vercel.app",
-    siteName: "GKV Inventory",
+    siteName: "Inventory Management",
     images: [
       {
-        url: "/gkv-logo.png",
+        url: "/inventory-management-logo.svg",
         width: 128,
         height: 128,
-        alt: "GKV Inventory",
+        alt: "Inventory Management",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "GKV Inventory — Warehouse & Stock Inventory Management System",
+    title: "Inventory Management",
     description:
-      "Efficiently manage products, orders, invoices, and warehouses with GKV Inventory.",
-    images: ["/gkv-logo.png"],
+      "Efficiently manage products, orders, invoices, and warehouses with Inventory Management.",
+    images: ["/inventory-management-logo.svg"],
   },
   robots: {
     index: true,

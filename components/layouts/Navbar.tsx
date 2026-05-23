@@ -215,8 +215,8 @@ export default function Navbar({ children }: NavbarProps) {
             }}
           >
             <Image 
-              src="/gkv-logo.png" 
-              alt="GKV Logo" 
+              src="/inventory-management-logo.svg" 
+              alt="Inventory Management Logo" 
               width={40} 
               height={40}
               className="transition-transform group-hover:scale-110"
@@ -224,7 +224,7 @@ export default function Navbar({ children }: NavbarProps) {
             />
           </div>
           <h1 className="text-lg font-semibold tracking-tight text-gray-900 dark:text-white lg:text-xl transition-all duration-300 ease-in-out cursor-pointer">
-            GKV Inventory
+            Inventory Management
           </h1>
         </div>
 
